@@ -87,8 +87,8 @@ Prerequisites: Docker Engine or Docker Desktop with Docker Compose v2.
 ```bash
 git clone https://github.com/AhmadAdas21/Advanced-E-CommerceSystem.git
 cd Advanced-E-CommerceSystem
-# If changes have not been merged into the default branch:
-git checkout feature/Tests
+# Until the performance branch is merged into the default branch:
+git checkout feature/Performence
 cd High-Traffic-E-Commerce-Inventory-Order-System
 ```
 
@@ -121,7 +121,7 @@ Stop services with `docker compose down`. The SQL volume is preserved by default
 EF Core migrations define the schema for products, customers, orders, order items and audit logs. Docker applies them automatically through the migrator. For local development, configure `ConnectionStrings:DefaultConnection` and `ConnectionStrings:Redis`, then run from the API project directory:
 
 ```bash
-dotnet run -- --migrate
+dotnet run -- --migrate true
 dotnet run
 ```
 
@@ -129,7 +129,7 @@ The committed development configuration uses Windows SQL Server LocalDB and Redi
 
 ## Running Tests
 
-Run from the repository root with the .NET 8 SDK:
+Run from the repository root with a compatible .NET SDK and the .NET 8 runtime:
 
 ```bash
 dotnet test
@@ -150,6 +150,7 @@ docker run -d --name integration-redis -p 127.0.0.1:6379:6379 redis:7-alpine
 | Unit | 31 | 25 |
 | Integration | 10 | 10 |
 | Concurrency | 5 (4 implemented, 1 incomplete) | 5 |
+| Performance | 4 (including dataset seeding) | — |
 
 Coverage includes pricing, validation, result handling, auditing, cache hits/misses, Redis failure, invalidation, order creation and cancellation, overselling, duplicate requests and concurrent reads.
 
@@ -165,21 +166,9 @@ Coverage includes pricing, validation, result handling, auditing, cache hits/mis
 
 These are test definitions and expected invariants, not independently verified execution results.
 
-## Performance Results
+## Performance Benchmarking
 
-The assignment requires a dataset of at least 50,000 products, 100,000 orders and 300,000 order items. No reproducible benchmark results were found in the reviewed repository snapshot.
-
-| Metric | Before optimization | After optimization |
-|---|---|---|
-| Product list latency | Not measured | Not measured |
-| Product lookup latency | Not measured | Not measured |
-| Order creation latency | Not measured | Not measured |
-| SQL query count / allocated memory | Not measured | Not measured |
-
-Optimizations implemented include read-only queries with `AsNoTracking`, projection of required product fields, indexed SKU and request ID lookups, atomic SQL stock updates, and Redis metadata caching. Benchmark cold and warm cache behavior separately, record p50/p95 latency, SQL query count and memory allocation, and use identical data and load for before/after comparisons.
-## Performance Benchmark
-
-The system was benchmarked using a dedicated SQL Server database and an isolated Redis instance.
+Benchmarks were run locally in Release mode with a dedicated SQL Server LocalDB database and an isolated Redis instance. All three benchmark tests and the dataset seeding test passed in the reported runs.
 
 ### Dataset
 
@@ -188,31 +177,69 @@ The system was benchmarked using a dedicated SQL Server database and an isolated
 | Products | 50,000 |
 | Orders | 100,000 |
 | Order Items | 300,000 |
-| Total | 450,000 |
+| Total (these three tables) | 450,000 |
 
-### Benchmark Results
+The synthetic dataset also includes one customer. Orders and order items are inserted directly for benchmarking rather than through the order business workflow.
 
-| Metric | Cold Cache | Warm Cache |
-|---|---:|---:|
-| Average Response Time | 538.71 ms | 428.13 ms |
-| Minimum Response Time | 463.14 ms | 267.68 ms |
-| Maximum Response Time | 823.24 ms | 1062.06 ms |
-| P95 Latency | 823.24 ms | 1062.06 ms |
-| Average Memory Allocation | 124.56 MB | 89.84 MB |
+### Performance Results
+
+| Metric | Baseline | Optimized | Reduction |
+|---|---:|---:|---:|
+| Redis average response time | 538.71 ms | 428.13 ms | 20.53% |
+| Redis average memory allocation | 124.56 MiB | 89.84 MiB | 27.87% |
+| EF Core average query latency | 618.42 ms | 221.94 ms | 64.11% |
+| EF Core average memory allocation | 155.99 MiB | 61.51 MiB | 60.57% |
+| SKU average lookup latency | 7.45 ms | 1.54 ms | 79.33% |
+| SKU P95 lookup latency | 9.35 ms | 2.32 ms | 75.19% |
+
+| Benchmark | Baseline P95 | Optimized P95 | Iterations per scenario |
+|---|---:|---:|---:|
+| Redis cold vs. warm cache | 823.24 ms | 1062.06 ms | 10 |
+| EF Core entity loading vs. projection | 719.25 ms | 261.69 ms | 3 |
+| SKU forced scan vs. normal lookup | 9.35 ms | 2.32 ms | 100 |
 
 ### Engineering Findings
 
-- Redis caching reduced average response latency by **20.53%**.
-- Average managed memory allocations decreased by **27.87%**.
-- Inventory stock is retrieved directly from SQL Server to avoid serving stale stock values.
-- Returning 50,000 products in a single response introduces significant serialization and memory overhead.
-- Warm-cache tail latency increased during the benchmark, requiring further investigation.
+- **Redis Cache-Aside:** Warm-cache product-list requests reduced average latency and managed allocations while preserving fresh stock reads from SQL Server. Returning 50,000 products still introduces substantial serialization and allocation overhead.
+- **SQL Projection:** Selecting only the required columns instead of materializing complete entities achieved a 2.79x speedup for the order query. Both scenarios used `AsNoTracking()` to isolate projection from tracking overhead.
+- **Database Indexing:** The normal SKU lookup was 4.84x faster than the forced scan baseline. The unique SKU index supports this lookup without sacrificing uniqueness enforcement.
+- **Batch Seeding:** Batches of 1,000 root entities and `ChangeTracker.Clear()` limit tracking overhead while generating the dataset.
+- **Environment Isolation:** Dedicated SQL Server and Redis settings separate performance data from ordinary development and integration tests.
 
-### Benchmark Limitations
+### Reproducing the Benchmarks (PowerShell)
 
-The benchmark used 10 iterations per cache scenario in a local test environment. Memory measurements represent approximate process-wide managed allocations rather than peak application memory usage.
+Run from the repository root on Windows with LocalDB and Docker running. Use a dedicated PowerShell session so the performance settings do not affect regular tests.
 
-Future improvements include pagination, larger benchmark samples, query optimization, and database index analysis.
+```powershell
+docker run -d --name performance-redis -p 127.0.0.1:6380:6379 redis:7-alpine
+# If this container already exists, use docker start performance-redis instead.
+docker exec performance-redis redis-cli ping
+
+$env:ConnectionStrings__DefaultConnection = 'Server=(localdb)\MSSQLLocalDB;Database=AdvancedCommercePerformanceDb;Trusted_Connection=True;TrustServerCertificate=True;'
+$env:ConnectionStrings__Redis = '127.0.0.1:6380'
+$env:RUN_PERFORMANCE = '1'
+
+# Run once against an empty performance database.
+dotnet test -c Release --filter FullyQualifiedName~SeedPerformanceDatabase
+
+# Run each benchmark separately; do not reseed between runs.
+dotnet test -c Release --filter FullyQualifiedName~MeasureProductCachePerformance --logger 'console;verbosity=detailed'
+dotnet test -c Release --filter FullyQualifiedName~MeasureOrderQueryOptimization --logger 'console;verbosity=detailed'
+dotnet test -c Release --filter FullyQualifiedName~MeasureProductIndexPerformance --logger 'console;verbosity=detailed'
+
+# When finished, close this dedicated PowerShell session or clear its overrides.
+Remove-Item Env:RUN_PERFORMANCE, Env:ConnectionStrings__DefaultConnection, Env:ConnectionStrings__Redis
+```
+
+### Performance Limitations
+
+- The initial tracked query benchmark exceeded the 120-second hang detection timeout. The no-tracking version completed successfully; relationship fixup is a suspected contributor, but the hang dump was not analyzed.
+- Warm-cache P95 latency increased despite improved average latency. With only 10 Redis and 3 order-query iterations, the reported P95 values are maxima rather than reliable tail-latency estimates.
+- Redis measures the in-process HTTP endpoint; query and index benchmarks measure EF Core data access. Their absolute times are not directly comparable.
+- Memory values are approximate process-wide managed allocations, expressed in MiB (bytes divided by 1,048,576), not peak application memory.
+- Index testing uses a forced scan without removing database constraints. Actual execution plans were not analyzed.
+- SQL command counts, order-creation latency under load, and production-scale throughput are not measured by these benchmarks.
+
 ## Known Limitations and Future Improvements
 
 - Product pagination, filtering, sorting and general search are not implemented; product deletion exists in the service but is not exposed through the controller. Order search currently supports lookup by ID.
@@ -222,4 +249,4 @@ Future improvements include pagination, larger benchmark samples, query optimiza
 - Test database/cache isolation is not automated through a dedicated fixture.
 - Notifications are simulated; durable delivery would require a transactional outbox or message queue. Audit writes are best-effort.
 - Authentication, authorization policies and production operational hardening are outside the current implementation.
-- Large-scale before/after performance measurements are pending.
+- Larger benchmark samples, SQL command counts, execution-plan analysis, and order-creation load benchmarks remain future improvements.
