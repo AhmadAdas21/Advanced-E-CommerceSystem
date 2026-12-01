@@ -1,6 +1,6 @@
 variable "project_name" {
   description = "Project name"
-  type        = string
+  type= string
 }
 
 variable "environment" {
@@ -10,5 +10,5 @@ variable "environment" {
 
 variable "vpc_id" {
   description = "ID of the VPC"
-  type        = string
+  type= string
 }
