@@ -177,9 +177,48 @@ The assignment requires a dataset of at least 50,000 products, 100,000 orders an
 | SQL query count / allocated memory | Not measured | Not measured |
 
 Optimizations implemented include read-only queries with `AsNoTracking`, projection of required product fields, indexed SKU and request ID lookups, atomic SQL stock updates, and Redis metadata caching. Benchmark cold and warm cache behavior separately, record p50/p95 latency, SQL query count and memory allocation, and use identical data and load for before/after comparisons.
-## Performance Benchmark
+## Performance Benchmarking
 
-The system was benchmarked using a dedicated SQL Server database and an isolated Redis instance.
+Performance benchmarks were conducted using a dedicated SQL Server database, an isolated Redis instance, and Release-mode .NET builds.
+
+### Dataset
+
+| Entity | Records |
+|---|---:|
+| Products | 50,000 |
+| Orders | 100,000 |
+| Order Items | 300,000 |
+| Total | 450,000 |
+
+### Performance Results
+
+| Optimization | Before | After | Reduction |
+|---|---:|---:|---:|
+| Redis Response Time | 538.71 ms | 428.13 ms | 20.53% |
+| Redis Memory Allocation | 124.56 MB | 89.84 MB | 27.87% |
+| EF Core Query Execution | 618.42 ms | 221.94 ms | 64.11% |
+| EF Core Memory Allocation | 155.99 MB | 61.51 MB | 60.57% |
+| SKU Index Lookup | 7.45 ms | 1.54 ms | 79.33% |
+| SKU Index P95 Latency | 9.35 ms | 2.32 ms | 75.19% |
+
+### Engineering Decisions
+
+- **Redis Cache-Aside:** Reduced average product retrieval latency and managed memory allocations while preserving fresh inventory stock reads from SQL Server.
+- **SQL Projection:** Retrieved only required columns instead of materializing complete entities, achieving a 2.79x query speedup.
+- **AsNoTracking:** Avoided unnecessary entity tracking for read-only operations.
+- **Database Indexing:** Used a unique SKU index to improve product lookup performance, achieving a 4.84x speedup compared with a forced scan.
+- **Batch Seeding:** Inserted large datasets in batches of 1,000 records and cleared the EF Core change tracker to control memory overhead.
+- **Environment Isolation:** Separated performance data and Redis instances from development and integration testing environments.
+
+### Performance Findings and Limitations
+
+- The initial tracked query benchmark exceeded the configured 120-second hang detection timeout. Removing entity tracking allowed the benchmark to complete successfully. Relationship fixup is a suspected contributor, but the exact cause was not confirmed through dump analysis.
+- The final query comparison used no-tracking queries on both sides to isolate the impact of SQL projection.
+- Warm-cache average latency improved, but P95 latency increased during the Redis benchmark.
+- Redis and query benchmarks used 10 and 3 iterations respectively, while the index benchmark used 100 iterations.
+- Memory measurements represent approximate process-wide managed allocations rather than peak application memory consumption.
+- Index performance was compared against a forced scan without removing database constraints. Actual execution plans were not independently analyzed.
+- Product pagination and larger benchmark samples remain potential future improvements.
 
 ### Dataset
 
