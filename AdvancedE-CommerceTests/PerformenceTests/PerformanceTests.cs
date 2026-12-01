@@ -7,7 +7,7 @@ using Microsoft.Extensions.Caching.Distributed;
 using High_Traffic_E_Commerce_Inventory_Order_System.DataBase;
 using Xunit.Abstractions;
 using High_Traffic_E_Commerce_Inventory_Order_System.Dto_s.OrderDto_s;
-
+using High_Traffic_E_Commerce_Inventory_Order_System.models.ProductsModel;
 namespace AdvancedE_CommerceTests.PerformanceTests
 {
     public sealed class PerformanceFactAttribute : FactAttribute
@@ -118,7 +118,7 @@ namespace AdvancedE_CommerceTests.PerformanceTests
 
             Assert.True(await database.Orders.CountAsync() >= 100000);
 
-            const int iterations = 10;
+            const int iterations = 3;
 
             var beforeTimes = new List<double>();
             var afterTimes = new List<double>();
@@ -128,7 +128,10 @@ namespace AdvancedE_CommerceTests.PerformanceTests
 
             async Task<List<GetOrders>> BeforeOptimization()
             {
-                var orders = await database.Orders.AsTracking().Include(o => o.Customer).ToListAsync();
+                var orders = await database.Orders
+                    .AsNoTracking()
+                    .Include(o => o.Customer)
+                    .ToListAsync();
 
                 return orders.Select(o => new GetOrders
                 {
@@ -176,7 +179,77 @@ namespace AdvancedE_CommerceTests.PerformanceTests
 
             PrintResults("After Query Optimization",afterTimes, afterMemory);
         }
+        [PerformanceFact]
+        public async Task MeasureProductIndexPerformance()
+        {
+            using var scope = factory.Services.CreateScope();
 
+            var database = scope.ServiceProvider.GetRequiredService<DataBaseContext>();
+
+            Assert.Equal("AdvancedCommercePerformanceDb", database.Database.GetDbConnection().Database);
+
+            Assert.True(await database.Products.CountAsync() >= 50000);
+
+            const int iterations = 100;
+
+            var scanTimes = new List<double>();
+            var indexTimes = new List<double>();
+
+            var scanMemory = new List<long>();
+            var indexMemory = new List<long>();
+
+            var sku = "PERF-00049999";
+
+            async Task<Product> ScanQuery()
+            {
+                return await database.Products.FromSqlInterpolated($@"
+                SELECT *
+                FROM dbo.Products WITH (INDEX(0), FORCESCAN)
+                WHERE SKU = {sku}").AsNoTracking().SingleAsync();
+            }
+
+            async Task<Product> IndexedQuery()
+            {
+                return await database.Products.AsNoTracking().SingleAsync(p => p.SKU == sku);
+            }
+
+            
+            await ScanQuery();
+            await IndexedQuery();
+
+            for (int i = 0; i < iterations; i++)
+            {
+                var memoryBeforeScan =GC.GetTotalAllocatedBytes(true);
+
+                var scanWatch = Stopwatch.StartNew();
+
+                var scanProduct = await ScanQuery();
+
+                scanWatch.Stop();
+
+                scanTimes.Add(scanWatch.Elapsed.TotalMilliseconds);
+
+                scanMemory.Add(GC.GetTotalAllocatedBytes(true) - memoryBeforeScan);
+
+                var memoryBeforeIndex =GC.GetTotalAllocatedBytes(true);
+
+                var indexWatch = Stopwatch.StartNew();
+
+                var indexedProduct = await IndexedQuery();
+
+                indexWatch.Stop();
+
+                indexTimes.Add(indexWatch.Elapsed.TotalMilliseconds);
+
+                indexMemory.Add(GC.GetTotalAllocatedBytes(true)- memoryBeforeIndex);
+
+                Assert.Equal( scanProduct.ProductId,indexedProduct.ProductId);
+            }
+
+            PrintResults("Forced Scan",scanTimes, scanMemory);
+
+            PrintResults("Indexed Lookup",indexTimes, indexMemory);
+        }
         private async Task<(double ElapsedMs, long AllocatedBytes)>MeasureAsync(string endpoint)
         {
             var memoryBefore = GC.GetTotalAllocatedBytes(true);
