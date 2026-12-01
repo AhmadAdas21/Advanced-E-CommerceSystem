@@ -32,9 +32,9 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "networking", "networking", 
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "security", "security", "{848CBE40-0E0A-4F45-B72F-682FB389688D}"
 	ProjectSection(SolutionItems) = preProject
-		infrastructure\modules\networking\main.tf = infrastructure\modules\networking\main.tf
-		infrastructure\modules\networking\outputs.tf = infrastructure\modules\networking\outputs.tf
-		infrastructure\modules\networking\variables.tf = infrastructure\modules\networking\variables.tf
+		infrastructure\modules\security\main.tf = infrastructure\modules\security\main.tf
+		infrastructure\modules\security\outputs.tf = infrastructure\modules\security\outputs.tf
+		infrastructure\modules\security\variables.tf = infrastructure\modules\security\variables.tf
 	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "compute", "compute", "{6CA455FB-2088-4A50-9D16-BE67B202E33B}"
