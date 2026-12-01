@@ -39,10 +39,10 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "security", "security", "{84
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "compute", "compute", "{6CA455FB-2088-4A50-9D16-BE67B202E33B}"
 	ProjectSection(SolutionItems) = preProject
-		infrastructure\modules\networking\main.tf = infrastructure\modules\networking\main.tf
-		infrastructure\modules\networking\outputs.tf = infrastructure\modules\networking\outputs.tf
+		infrastructure\modules\compute\main.tf = infrastructure\modules\compute\main.tf
+		infrastructure\modules\compute\outputs.tf = infrastructure\modules\compute\outputs.tf
 		infrastructure\modules\compute\user-data.sh = infrastructure\modules\compute\user-data.sh
-		infrastructure\modules\networking\variables.tf = infrastructure\modules\networking\variables.tf
+		infrastructure\modules\compute\variables.tf = infrastructure\modules\compute\variables.tf
 	EndProjectSection
 EndProject
 Global

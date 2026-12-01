@@ -8,9 +8,9 @@ terraform {
 
 
 resource "aws_security_group" "ec2" {
-  name= "${var.project_name}-${var.environment}-ec2-sg"
+  name        = "${var.project_name}-${var.environment}-ec2-sg"
   description = "Security group for the application EC2 instance"
-  vpc_id= var.vpc_id
+  vpc_id      = var.vpc_id
 
   tags = {
     Name = "${var.project_name}-${var.environment}-ec2-sg"
@@ -22,7 +22,7 @@ resource "aws_vpc_security_group_egress_rule" "allow_outbound" {
   security_group_id = aws_security_group.ec2.id
 
   description = "Allow outbound internet access"
-  cidr_ipv4= "0.0.0.0/0"
+  cidr_ipv4   = "0.0.0.0/0"
   ip_protocol = "-1"
 }
 
@@ -53,7 +53,7 @@ resource "aws_iam_role" "ec2" {
 
 # Attach Systems Manager permissions
 resource "aws_iam_role_policy_attachment" "ssm" {
-  role= aws_iam_role.ec2.name
+  role       = aws_iam_role.ec2.name
   policy_arn = "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
 }
 
