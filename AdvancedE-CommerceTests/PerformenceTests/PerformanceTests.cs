@@ -6,6 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Caching.Distributed;
 using High_Traffic_E_Commerce_Inventory_Order_System.DataBase;
 using Xunit.Abstractions;
+using High_Traffic_E_Commerce_Inventory_Order_System.Dto_s.OrderDto_s;
 
 namespace AdvancedE_CommerceTests.PerformanceTests
 {
@@ -106,6 +107,75 @@ namespace AdvancedE_CommerceTests.PerformanceTests
             PrintResults("Cold Cache", coldTimes, coldMemory);
             PrintResults("Warm Cache", warmTimes, warmMemory);
         }
+        [PerformanceFact]
+        public async Task MeasureOrderQueryOptimization()
+        {
+            using var scope = factory.Services.CreateScope();
+
+            var database = scope.ServiceProvider.GetRequiredService<DataBaseContext>();
+
+            Assert.Equal("AdvancedCommercePerformanceDb",database.Database.GetDbConnection().Database);
+
+            Assert.True(await database.Orders.CountAsync() >= 100000);
+
+            const int iterations = 10;
+
+            var beforeTimes = new List<double>();
+            var afterTimes = new List<double>();
+
+            var beforeMemory = new List<long>();
+            var afterMemory = new List<long>();
+
+            async Task<List<GetOrders>> BeforeOptimization()
+            {
+                var orders = await database.Orders.AsTracking().Include(o => o.Customer).ToListAsync();
+
+                return orders.Select(o => new GetOrders
+                {
+                    OrderId = o.OrderId,
+                    CustomerName = o.Customer.CustomerName,
+                    TotalAmount = o.TotalAmount
+                }).ToList();
+            }
+
+            async Task<List<GetOrders>> AfterOptimization()
+            {
+                return await database.Orders.AsNoTracking()
+                    .Select(o => new GetOrders
+                    {
+                        OrderId = o.OrderId,
+                        CustomerName = o.Customer.CustomerName,
+                        TotalAmount = o.TotalAmount
+                    }).ToListAsync();
+            }
+
+          
+            await BeforeOptimization();
+            database.ChangeTracker.Clear();
+
+            await AfterOptimization();
+
+            for (int i = 0; i < iterations; i++)
+            {
+                database.ChangeTracker.Clear();
+
+                var before = await MeasureQueryAsync(BeforeOptimization);
+
+                beforeTimes.Add(before.ElapsedMs);
+                beforeMemory.Add(before.AllocatedBytes);
+
+                database.ChangeTracker.Clear();
+
+                var after = await MeasureQueryAsync(AfterOptimization);
+
+                afterTimes.Add(after.ElapsedMs);
+                afterMemory.Add(after.AllocatedBytes);
+            }
+
+            PrintResults("Before Query Optimization", beforeTimes, beforeMemory);
+
+            PrintResults("After Query Optimization",afterTimes, afterMemory);
+        }
 
         private async Task<(double ElapsedMs, long AllocatedBytes)>MeasureAsync(string endpoint)
         {
@@ -144,6 +214,24 @@ namespace AdvancedE_CommerceTests.PerformanceTests
             output.WriteLine($"P95: {sorted[p95Index]:F2} ms");
 
             output.WriteLine( $"Average allocated memory: " +$"{memory.Average() / 1024 / 1024:F2} MB");
+        }
+        private async Task<(double ElapsedMs, long AllocatedBytes)> MeasureQueryAsync<T>(Func<Task<List<T>>> query)
+        {
+            var memoryBefore = GC.GetTotalAllocatedBytes(true);
+
+            var stopwatch = Stopwatch.StartNew();
+
+            var result = await query();
+
+            stopwatch.Stop();
+
+            var memoryAfter = GC.GetTotalAllocatedBytes(true);
+
+            Assert.Equal(100000, result.Count);
+            Assert.Equal(100000,result.Count);
+
+            return (stopwatch.Elapsed.TotalMilliseconds,memoryAfter - memoryBefore
+            );
         }
     }
 }
