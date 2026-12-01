@@ -26,3 +26,27 @@ output "instance_profile_name" {
   description = "EC2 instance profile name"
   value       = module.security.instance_profile_name
 }
+output "ec2_instance_id" {
+  description = "Application EC2 instance ID"
+  value       = module.compute.instance_id
+}
+
+output "ec2_public_ip" {
+  description = "Application public IP address"
+  value       = module.compute.public_ip
+}
+
+output "ec2_private_ip" {
+  description = "Application private IP address"
+  value       = module.compute.private_ip
+}
+
+output "ec2_instance_type" {
+  description = "Application EC2 instance type"
+  value       = module.compute.instance_type
+}
+
+output "ec2_ami_id" {
+  description = "Application EC2 AMI ID"
+  value       = module.compute.ami_id
+}

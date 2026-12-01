@@ -27,3 +27,20 @@ variable "public_subnet_cidr" {
   type        = string
   default     = "10.0.1.0/24"
 }
+variable "instance_type" {
+  description = "EC2 instance type"
+  type        = string
+  default     = "m7i-flex.large"
+}
+
+variable "root_volume_size" {
+  description = "Root EBS volume size in GiB"
+  type        = number
+  default     = 30
+}
+
+variable "associate_public_ip" {
+  description = "Assign a public IPv4 address to EC2"
+  type        = bool
+  default     = true
+}
