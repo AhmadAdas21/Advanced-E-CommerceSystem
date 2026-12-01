@@ -14,12 +14,36 @@ EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "modules", "modules", "{C0169F21-DBE0-4C45-8D08-A7F7C2F13DB6}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "dev", "dev", "{59A49ED6-D6B9-42AD-AA94-E6A2812B685E}"
+	ProjectSection(SolutionItems) = preProject
+		infrastructure\environments\dev\main.tf = infrastructure\environments\dev\main.tf
+		infrastructure\environments\dev\outputs.tf = infrastructure\environments\dev\outputs.tf
+		infrastructure\environments\dev\providers.tf = infrastructure\environments\dev\providers.tf
+		infrastructure\environments\dev\terraform.tfvars.example = infrastructure\environments\dev\terraform.tfvars.example
+		infrastructure\environments\dev\variables.tf = infrastructure\environments\dev\variables.tf
+		infrastructure\environments\dev\versions.tf = infrastructure\environments\dev\versions.tf
+	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "networking", "networking", "{AC3EF5CC-94C9-4CBE-B6A8-F4C29822BBF6}"
+	ProjectSection(SolutionItems) = preProject
+		infrastructure\modules\networking\main.tf = infrastructure\modules\networking\main.tf
+		infrastructure\modules\networking\outputs.tf = infrastructure\modules\networking\outputs.tf
+		infrastructure\modules\networking\variables.tf = infrastructure\modules\networking\variables.tf
+	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "security", "security", "{848CBE40-0E0A-4F45-B72F-682FB389688D}"
+	ProjectSection(SolutionItems) = preProject
+		infrastructure\modules\networking\main.tf = infrastructure\modules\networking\main.tf
+		infrastructure\modules\networking\outputs.tf = infrastructure\modules\networking\outputs.tf
+		infrastructure\modules\networking\variables.tf = infrastructure\modules\networking\variables.tf
+	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "compute", "compute", "{6CA455FB-2088-4A50-9D16-BE67B202E33B}"
+	ProjectSection(SolutionItems) = preProject
+		infrastructure\modules\networking\main.tf = infrastructure\modules\networking\main.tf
+		infrastructure\modules\networking\outputs.tf = infrastructure\modules\networking\outputs.tf
+		infrastructure\modules\compute\user-data.sh = infrastructure\modules\compute\user-data.sh
+		infrastructure\modules\networking\variables.tf = infrastructure\modules\networking\variables.tf
+	EndProjectSection
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
