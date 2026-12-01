@@ -7,6 +7,20 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "High-Traffic-E-Commerce-Inv
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AdvancedE-CommerceTests", "AdvancedE-CommerceTests\AdvancedE-CommerceTests.csproj", "{3F17C6A8-8194-4B0B-953F-F8369AE4BA1F}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "infrastructure", "infrastructure", "{02EA681E-C7D8-13C7-8484-4AC65E1B71E8}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "environments", "environments", "{7094F658-EFC7-4614-9ABD-624D46B1EFEE}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "modules", "modules", "{C0169F21-DBE0-4C45-8D08-A7F7C2F13DB6}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "dev", "dev", "{59A49ED6-D6B9-42AD-AA94-E6A2812B685E}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "networking", "networking", "{AC3EF5CC-94C9-4CBE-B6A8-F4C29822BBF6}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "security", "security", "{848CBE40-0E0A-4F45-B72F-682FB389688D}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "compute", "compute", "{6CA455FB-2088-4A50-9D16-BE67B202E33B}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -24,6 +38,14 @@ Global
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{7094F658-EFC7-4614-9ABD-624D46B1EFEE} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
+		{C0169F21-DBE0-4C45-8D08-A7F7C2F13DB6} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
+		{59A49ED6-D6B9-42AD-AA94-E6A2812B685E} = {7094F658-EFC7-4614-9ABD-624D46B1EFEE}
+		{AC3EF5CC-94C9-4CBE-B6A8-F4C29822BBF6} = {C0169F21-DBE0-4C45-8D08-A7F7C2F13DB6}
+		{848CBE40-0E0A-4F45-B72F-682FB389688D} = {C0169F21-DBE0-4C45-8D08-A7F7C2F13DB6}
+		{6CA455FB-2088-4A50-9D16-BE67B202E33B} = {C0169F21-DBE0-4C45-8D08-A7F7C2F13DB6}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {0DD7F16A-3763-4717-8376-B7FAB6B5953A}
