@@ -177,7 +177,42 @@ The assignment requires a dataset of at least 50,000 products, 100,000 orders an
 | SQL query count / allocated memory | Not measured | Not measured |
 
 Optimizations implemented include read-only queries with `AsNoTracking`, projection of required product fields, indexed SKU and request ID lookups, atomic SQL stock updates, and Redis metadata caching. Benchmark cold and warm cache behavior separately, record p50/p95 latency, SQL query count and memory allocation, and use identical data and load for before/after comparisons.
+## Performance Benchmark
 
+The system was benchmarked using a dedicated SQL Server database and an isolated Redis instance.
+
+### Dataset
+
+| Entity | Records |
+|---|---:|
+| Products | 50,000 |
+| Orders | 100,000 |
+| Order Items | 300,000 |
+| Total | 450,000 |
+
+### Benchmark Results
+
+| Metric | Cold Cache | Warm Cache |
+|---|---:|---:|
+| Average Response Time | 538.71 ms | 428.13 ms |
+| Minimum Response Time | 463.14 ms | 267.68 ms |
+| Maximum Response Time | 823.24 ms | 1062.06 ms |
+| P95 Latency | 823.24 ms | 1062.06 ms |
+| Average Memory Allocation | 124.56 MB | 89.84 MB |
+
+### Engineering Findings
+
+- Redis caching reduced average response latency by **20.53%**.
+- Average managed memory allocations decreased by **27.87%**.
+- Inventory stock is retrieved directly from SQL Server to avoid serving stale stock values.
+- Returning 50,000 products in a single response introduces significant serialization and memory overhead.
+- Warm-cache tail latency increased during the benchmark, requiring further investigation.
+
+### Benchmark Limitations
+
+The benchmark used 10 iterations per cache scenario in a local test environment. Memory measurements represent approximate process-wide managed allocations rather than peak application memory usage.
+
+Future improvements include pagination, larger benchmark samples, query optimization, and database index analysis.
 ## Known Limitations and Future Improvements
 
 - Product pagination, filtering, sorting and general search are not implemented; product deletion exists in the service but is not exposed through the controller. Order search currently supports lookup by ID.
