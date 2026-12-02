@@ -1,0 +1,36 @@
+module "networking" {
+  source = "../../modules/networking"
+
+  project_name       = var.project_name
+  environment        = var.environment
+  vpc_cidr           = var.vpc_cidr
+  public_subnet_cidr = var.public_subnet_cidr
+}
+
+module "security" {
+  source = "../../modules/security"
+
+  project_name = var.project_name
+  environment  = var.environment
+  vpc_id       = module.networking.vpc_id
+}
+
+module "compute" {
+  source = "../../modules/compute"
+
+  project_name = var.project_name
+  environment  = var.environment
+
+  subnet_id             = module.networking.public_subnet_id
+  security_group_id     = module.security.security_group_id
+  instance_profile_name = module.security.instance_profile_name
+
+  instance_type       = var.instance_type
+  root_volume_size    = var.root_volume_size
+  associate_public_ip = var.associate_public_ip
+
+  depends_on = [
+    module.networking,
+    module.security
+  ]
+}

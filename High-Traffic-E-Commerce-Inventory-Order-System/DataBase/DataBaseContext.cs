@@ -2,6 +2,7 @@
 using High_Traffic_E_Commerce_Inventory_Order_System.models.customer_model;
 using High_Traffic_E_Commerce_Inventory_Order_System.models.OrderModel;
 using High_Traffic_E_Commerce_Inventory_Order_System.models.ProductsModel;
+using High_Traffic_E_Commerce_Inventory_Order_System.models.UsersModels;
 using Microsoft.EntityFrameworkCore;
 namespace High_Traffic_E_Commerce_Inventory_Order_System.DataBase
 {
@@ -15,6 +16,7 @@ namespace High_Traffic_E_Commerce_Inventory_Order_System.DataBase
         public DbSet<OrderItem> OrderItems { get; set; }
         public DbSet<Product> Products { get; set; }
         public DbSet<AuditLog> AuditLogs { get; set; }
+        public DbSet<User> Users { get; set; }
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
