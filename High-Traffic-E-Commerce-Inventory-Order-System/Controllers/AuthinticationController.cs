@@ -23,8 +23,8 @@ namespace High_Traffic_E_Commerce_Inventory_Order_System.Controllers
             return Ok(existUser);
         }
 
-        [HttpPost]
-        [Authorize()]
+        [HttpPost("signup")]
+        [AllowAnonymous]
         public async Task<IActionResult> SignUpService(SignUpDto user, CancellationToken cancellationToken)
         {
             var newUser = await authinticationServices.SignUpService(user, cancellationToken);

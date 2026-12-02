@@ -23,13 +23,14 @@ namespace High_Traffic_E_Commerce_Inventory_Order_System.Services
                 throw new ArgumentNullException("user");
             }
 
-            var existingUser = await database.Users.AsNoTracking().FirstOrDefaultAsync(x => x.Email == user.Email, cancellationToken);
+            var existingUser = await database.Users.FirstOrDefaultAsync(x => x.Email == user.Email, cancellationToken);
             if (existingUser == null)
             {
                 throw new ArgumentException($"no user with this email {user.Email}", user.Email);
             }
 
             var verificationPass = passwordHasher.VerifyHashedPassword(existingUser, existingUser.PasswordHash, user.Password!);
+
 
             if (verificationPass == PasswordVerificationResult.Failed)
             {
@@ -39,6 +40,7 @@ namespace High_Traffic_E_Commerce_Inventory_Order_System.Services
             if (verificationPass == PasswordVerificationResult.SuccessRehashNeeded)
             {
                 existingUser.PasswordHash = passwordHasher.HashPassword(existingUser, user.Password!);
+                await database.SaveChangesAsync(cancellationToken);
                 return new GetUser
                 {
                     Email = user.Email,

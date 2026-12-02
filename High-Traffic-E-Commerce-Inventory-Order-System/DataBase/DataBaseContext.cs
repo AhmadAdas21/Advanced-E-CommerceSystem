@@ -41,6 +41,11 @@ namespace High_Traffic_E_Commerce_Inventory_Order_System.DataBase
 
                 entity.Property(a => a.Outcome).HasMaxLength(20).IsRequired();
             });
+            modelBuilder.Entity<User>().HasIndex(u => u.Email).IsUnique();
+
+            modelBuilder.Entity<User>().Property(u => u.Email).IsRequired();
+
+            modelBuilder.Entity<User>().Property(u => u.PasswordHash).IsRequired();
         }
 
     }
