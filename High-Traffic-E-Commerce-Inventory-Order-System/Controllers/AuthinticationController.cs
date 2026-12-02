@@ -15,8 +15,8 @@ namespace High_Traffic_E_Commerce_Inventory_Order_System.Controllers
             this.authinticationServices = authinticationServices;
         }
 
-        [HttpGet]
-        [Authorize()]
+        [HttpPost("signin")]
+        [AllowAnonymous]
         public async Task<IActionResult> SignInService(SignInDto user, CancellationToken cancellationToken)
         {
             var existUser = await authinticationServices.SignInService(user, cancellationToken);

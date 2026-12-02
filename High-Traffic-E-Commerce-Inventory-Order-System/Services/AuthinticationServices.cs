@@ -26,8 +26,8 @@ namespace High_Traffic_E_Commerce_Inventory_Order_System.Services
                 throw new ArgumentException($"no user with this email {user.Email}", user.Email);
 
             }
-            var passExist = await database.Users.AsNoTracking().FirstOrDefaultAsync(x => x.Password == user.Password);
-            if (passExist == null)
+            
+            if (emailMatched.Password!= user.Password)
             {
                 throw new ArgumentException("the passowrd is not correct");
             }
