@@ -10,6 +10,8 @@ using High_Traffic_E_Commerce_Inventory_Order_System.NotifcationSystem.Communica
 using High_Traffic_E_Commerce_Inventory_Order_System.NotifcationSystem.Interfaces;
 using High_Traffic_E_Commerce_Inventory_Order_System.NotifcationSystem;
 using High_Traffic_E_Commerce_Inventory_Order_System.Auditing;
+using High_Traffic_E_Commerce_Inventory_Order_System.models.UsersModels;
+using Microsoft.AspNetCore.Identity;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -38,7 +40,9 @@ builder.Services.AddSwaggerGen();
 builder.Services.AddExceptionHandler<OrderConflictExceptionHandler>();
 builder.Services.AddScoped<IPricingEngine, PricingEngine>();
 builder.Services.Configure<PricingRulesOptions>(builder.Configuration.GetSection("Pricing"));
+builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
 
+builder.Services.AddScoped<IAuthinticationServices, AuthinticationServices>();
 builder.Services.AddScoped<IPricingStrategySelector,PricingStrategySelector>();
 builder.Services.AddProblemDetails();
 builder.Services.AddTransient<INotificationSystem, EmailNotificationChanel>();

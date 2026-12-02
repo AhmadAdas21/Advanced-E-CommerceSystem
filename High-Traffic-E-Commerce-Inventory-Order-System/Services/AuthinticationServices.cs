@@ -2,6 +2,7 @@
 using High_Traffic_E_Commerce_Inventory_Order_System.Dto_s.UserDtos;
 using High_Traffic_E_Commerce_Inventory_Order_System.interfaces;
 using High_Traffic_E_Commerce_Inventory_Order_System.models.UsersModels;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace High_Traffic_E_Commerce_Inventory_Order_System.Services
@@ -9,32 +10,45 @@ namespace High_Traffic_E_Commerce_Inventory_Order_System.Services
     public class AuthinticationServices:IAuthinticationServices
     {
         private readonly DataBaseContext database;
-        public AuthinticationServices(DataBaseContext database)
+        private readonly IPasswordHasher<User> passwordHasher;
+        public AuthinticationServices(DataBaseContext database,IPasswordHasher<User>passwordHasher)
         {
             this.database = database;
+            this.passwordHasher = passwordHasher;
         }
         public async Task<GetUser> SignInService(SignInDto user, CancellationToken cancellationToken)
         {
             if (user == null)
             {
                 throw new ArgumentNullException("user");
-
             }
-            var emailMatched = await database.Users.AsNoTracking().FirstOrDefaultAsync(x => x.Email == user.Email);
-            if (emailMatched == null)
+
+            var existingUser = await database.Users.AsNoTracking().FirstOrDefaultAsync(x => x.Email == user.Email, cancellationToken);
+            if (existingUser == null)
             {
                 throw new ArgumentException($"no user with this email {user.Email}", user.Email);
+            }
 
-            }
-            
-            if (emailMatched.Password!= user.Password)
+            var verificationPass = passwordHasher.VerifyHashedPassword(existingUser, existingUser.PasswordHash, user.Password!);
+
+            if (verificationPass == PasswordVerificationResult.Failed)
             {
-                throw new ArgumentException("the passowrd is not correct");
+                throw new UnauthorizedAccessException("Invalid email or password");
             }
+
+            if (verificationPass == PasswordVerificationResult.SuccessRehashNeeded)
+            {
+                existingUser.PasswordHash = passwordHasher.HashPassword(existingUser, user.Password!);
+                return new GetUser
+                {
+                    Email = user.Email,
+                };
+            }
+
+            
             return new GetUser
             {
                 Email = user.Email,
-
             };
         }
         public async Task<GetUser> SignUpService(SignUpDto user, CancellationToken cancellationToken)
@@ -52,11 +66,12 @@ namespace High_Traffic_E_Commerce_Inventory_Order_System.Services
             var newUser = new User
             {
                 Email = user.Email,
-                Password = user.Password,
+              //  PasswordHash = user.Password,
                 FirstName = user.FirstName,
                 LastName = user.LastName,
                 PhoneNumber = user.PhoneNumber
             };
+            newUser.PasswordHash = passwordHasher.HashPassword(newUser,user.Password!);
             await database.Users.AddAsync(newUser);
             await database.SaveChangesAsync();
             return new GetUser
