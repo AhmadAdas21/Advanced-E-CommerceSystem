@@ -1,4 +1,5 @@
-﻿using High_Traffic_E_Commerce_Inventory_Order_System.models.customer_model;
+﻿using System.Text.Json.Serialization;
+using High_Traffic_E_Commerce_Inventory_Order_System.models.customer_model;
 
 namespace High_Traffic_E_Commerce_Inventory_Order_System.models.UsersModels
 {
@@ -9,8 +10,13 @@ namespace High_Traffic_E_Commerce_Inventory_Order_System.models.UsersModels
         public string? LastName { get; set; }
         public string? Email { get; set; } 
         public string? PhoneNumber { get; set; }
-        public string PasswordHash { get; set; } = string.Empty;
+        
         public string Role { get; set; } = UserRoles.User;
+        
+        [JsonIgnore]
+        public string PasswordHash { get; set; } = string.Empty;
+
+        [JsonIgnore]
         public Customer? Customer { get; set; }
     }
 }
