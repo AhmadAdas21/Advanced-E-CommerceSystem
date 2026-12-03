@@ -112,6 +112,7 @@ builder.Services
     });
 
 builder.Services.AddAuthorization();
+builder.Services.AddScoped<IRefreshTokenService, RefreshTokenService>();
 var app = builder.Build();
 if (args.Contains("--migrate"))
 {
