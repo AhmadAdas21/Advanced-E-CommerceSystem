@@ -1,4 +1,5 @@
 ﻿using High_Traffic_E_Commerce_Inventory_Order_System.models.OrderModel;
+using High_Traffic_E_Commerce_Inventory_Order_System.models.UsersModels;
 using High_Traffic_E_Commerce_Inventory_Order_System.NotifcationSystem;
 
 namespace High_Traffic_E_Commerce_Inventory_Order_System.models.customer_model
@@ -12,6 +13,9 @@ namespace High_Traffic_E_Commerce_Inventory_Order_System.models.customer_model
         public List<Order> Orders { get; set; } = new List<Order>();
         public bool IsVip { get; set; } = false;
         public NotificationChannel CustomerPrefferdChannel { get; set; } = NotificationChannel.Email;
+        public int? UserId { get; set; }
+
+        public User? User { get; set; }
 
 
     }

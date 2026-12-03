@@ -70,6 +70,9 @@ namespace High_Traffic_E_Commerce_Inventory_Order_System.DataBase
 
                 entity.Ignore(t => t.IsRevoked);
             });
+            modelBuilder.Entity<Customer>().HasOne(c => c.User).WithOne(u => u.Customer).HasForeignKey<Customer>(c => c.UserId).OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<Customer>().HasIndex(c => c.UserId).IsUnique().HasFilter("[UserId] IS NOT NULL");
         }
 
     }

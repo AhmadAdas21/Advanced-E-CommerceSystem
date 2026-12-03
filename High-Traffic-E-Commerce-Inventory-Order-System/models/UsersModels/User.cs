@@ -1,4 +1,6 @@
-﻿namespace High_Traffic_E_Commerce_Inventory_Order_System.models.UsersModels
+﻿using High_Traffic_E_Commerce_Inventory_Order_System.models.customer_model;
+
+namespace High_Traffic_E_Commerce_Inventory_Order_System.models.UsersModels
 {
     public class User
     {
@@ -9,5 +11,6 @@
         public string? PhoneNumber { get; set; }
         public string PasswordHash { get; set; } = string.Empty;
         public string Role { get; set; } = UserRoles.User;
+        public Customer? Customer { get; set; }
     }
 }
