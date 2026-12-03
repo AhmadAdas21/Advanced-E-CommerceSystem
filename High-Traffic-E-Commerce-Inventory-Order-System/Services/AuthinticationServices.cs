@@ -3,6 +3,7 @@ using High_Traffic_E_Commerce_Inventory_Order_System.DataBase;
 using High_Traffic_E_Commerce_Inventory_Order_System.Dto_s.AuthDtos;
 using High_Traffic_E_Commerce_Inventory_Order_System.Dto_s.UserDtos;
 using High_Traffic_E_Commerce_Inventory_Order_System.interfaces;
+using High_Traffic_E_Commerce_Inventory_Order_System.models.customer_model;
 using High_Traffic_E_Commerce_Inventory_Order_System.models.UsersModels;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -84,8 +85,18 @@ namespace High_Traffic_E_Commerce_Inventory_Order_System.Services
                 PhoneNumber = user.PhoneNumber
             };
             newUser.PasswordHash = passwordHasher.HashPassword(newUser,user.Password!);
-            await database.Users.AddAsync(newUser);
-            await database.SaveChangesAsync();
+            var customer = new Customer
+            {
+                User = newUser,
+
+                CustomerName =$"{newUser.FirstName} {newUser.LastName}".Trim(),
+                CustomerEmail = newUser.Email!,
+                CustomerPhone = newUser.PhoneNumber ?? string.Empty,
+                IsVip = false
+            };
+
+            await database.Customers.AddAsync(customer,cancellationToken);
+            await database.SaveChangesAsync(cancellationToken);
             return new GetUser
             {
                 Email = user.Email,
