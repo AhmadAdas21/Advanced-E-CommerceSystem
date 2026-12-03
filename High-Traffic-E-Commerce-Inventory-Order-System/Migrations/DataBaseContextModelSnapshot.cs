@@ -270,7 +270,14 @@ namespace High_Traffic_E_Commerce_Inventory_Order_System.Migrations
                     b.Property<bool>("IsVip")
                         .HasColumnType("bit");
 
+                    b.Property<int?>("UserId")
+                        .HasColumnType("int");
+
                     b.HasKey("CustomerId");
+
+                    b.HasIndex("UserId")
+                        .IsUnique()
+                        .HasFilter("[UserId] IS NOT NULL");
 
                     b.ToTable("Customers");
                 });
@@ -316,9 +323,24 @@ namespace High_Traffic_E_Commerce_Inventory_Order_System.Migrations
                     b.Navigation("Product");
                 });
 
+            modelBuilder.Entity("High_Traffic_E_Commerce_Inventory_Order_System.models.customer_model.Customer", b =>
+                {
+                    b.HasOne("High_Traffic_E_Commerce_Inventory_Order_System.models.UsersModels.User", "User")
+                        .WithOne("Customer")
+                        .HasForeignKey("High_Traffic_E_Commerce_Inventory_Order_System.models.customer_model.Customer", "UserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("High_Traffic_E_Commerce_Inventory_Order_System.models.OrderModel.Order", b =>
                 {
                     b.Navigation("Items");
+                });
+
+            modelBuilder.Entity("High_Traffic_E_Commerce_Inventory_Order_System.models.UsersModels.User", b =>
+                {
+                    b.Navigation("Customer");
                 });
 
             modelBuilder.Entity("High_Traffic_E_Commerce_Inventory_Order_System.models.customer_model.Customer", b =>
