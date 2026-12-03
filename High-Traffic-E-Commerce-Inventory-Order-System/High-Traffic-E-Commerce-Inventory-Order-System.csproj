@@ -1,10 +1,11 @@
-<Project Sdk="Microsoft.NET.Sdk.Web">
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>High_Traffic_E_Commerce_Inventory_Order_System</RootNamespace>
+    <UserSecretsId>14595e5c-eedd-4d35-ad56-d32d49c6c0c4</UserSecretsId>
   </PropertyGroup>
 
  
