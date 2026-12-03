@@ -1,9 +1,13 @@
-﻿using High_Traffic_E_Commerce_Inventory_Order_System.Auditing;
+﻿using System.Security.Claims;
+using High_Traffic_E_Commerce_Inventory_Order_System.Auditing;
+using High_Traffic_E_Commerce_Inventory_Order_System.DataBase;
 using High_Traffic_E_Commerce_Inventory_Order_System.Dto_s.OrderDto_s;
 using High_Traffic_E_Commerce_Inventory_Order_System.interfaces;
+using High_Traffic_E_Commerce_Inventory_Order_System.models.UsersModels;
 using High_Traffic_E_Commerce_Inventory_Order_System.ResultPattern;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace High_Traffic_E_Commerce_Inventory_Order_System.Controllers
 {
@@ -12,9 +16,11 @@ namespace High_Traffic_E_Commerce_Inventory_Order_System.Controllers
     public class OrderController:ControllerBase
     {
         private readonly IOrderServices orderServices;
-        public OrderController(IOrderServices orderServices)
+        private readonly DataBaseContext database;
+        public OrderController(IOrderServices orderServices,DataBaseContext dataBase)
         {
             this.orderServices = orderServices;
+            this.database = dataBase;
         }
         [HttpGet]
         public async Task<IActionResult>GetOrders(CancellationToken cancellationToken)
@@ -122,7 +128,26 @@ namespace High_Traffic_E_Commerce_Inventory_Order_System.Controllers
                 _ => StatusCode(500)
             };
         }
-        
-        
+
+        private async Task<bool> CanAccessOrderAsync(int orderId,CancellationToken cancellationToken)
+        {
+            if (User.Identity?.IsAuthenticated != true)
+            {
+                return false;
+            }
+
+            if (User.IsInRole(UserRoles.Admin))
+            {
+                return true;
+            }
+
+            var userId = User.FindFirstValue("sub");
+
+            if (!int.TryParse(userId, out var currentUserId))
+            {
+                return false;
+            }
+            return await database.Orders.AsNoTracking().AnyAsync(o => o.OrderId == orderId &&o.Customer.UserId == currentUserId,cancellationToken);
+        }
     }
 }
