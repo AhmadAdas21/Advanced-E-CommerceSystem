@@ -1,0 +1,20 @@
+.env
+/ConcurrencyLoadTest/
+# Terraform generated files
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+
+# Variables and secrets
+*.tfvars
+*.tfvars.json
+.env
+*.pem
+
+# Executables
+*.exe
+
+# Crash logs
+crash.log
+crash.*.log
