@@ -12,6 +12,9 @@ using High_Traffic_E_Commerce_Inventory_Order_System.NotifcationSystem;
 using High_Traffic_E_Commerce_Inventory_Order_System.Auditing;
 using High_Traffic_E_Commerce_Inventory_Order_System.models.UsersModels;
 using Microsoft.AspNetCore.Identity;
+using High_Traffic_E_Commerce_Inventory_Order_System.models.JwtAuth;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -50,6 +53,65 @@ builder.Services.AddTransient<INotificationSystem, SmsNotificationChanel>();
 builder.Services.AddTransient<INotificationSystem, PushNotificationChanel>();
 
 builder.Services.AddScoped<INotificationService, NotificationService>();
+builder.Services.Configure<JwtSettings>(
+    builder.Configuration.GetSection("JwtSettings")
+);
+
+builder.Services.AddScoped<IJwtService, JwtService>();
+
+var jwtSettings = builder.Configuration
+    .GetSection("JwtSettings")
+    .Get<JwtSettings>()
+    ?? throw new InvalidOperationException(
+        "JWT settings are missing"
+    );
+
+var signingKey = Convert.FromBase64String(
+    jwtSettings.SecretKey
+);
+
+if (signingKey.Length < 32)
+{
+    throw new InvalidOperationException(
+        "JWT signing key must be at least 256 bits"
+    );
+}
+
+builder.Services
+    .AddAuthentication(
+        JwtBearerDefaults.AuthenticationScheme
+    )
+    .AddJwtBearer(options =>
+    {
+        options.MapInboundClaims = false;
+
+        options.TokenValidationParameters =
+            new TokenValidationParameters
+            {
+                ValidateIssuer = true,
+                ValidateAudience = true,
+                ValidateLifetime = true,
+                ValidateIssuerSigningKey = true,
+
+                ValidIssuer = jwtSettings.Issuer,
+
+                ValidAudience = jwtSettings.Audience,
+
+                IssuerSigningKey =new SymmetricSecurityKey(signingKey),
+
+                ValidAlgorithms = new[]
+                {
+                    SecurityAlgorithms.HmacSha256
+                },
+
+                NameClaimType = "sub",
+                RoleClaimType = "role",
+
+                ClockSkew = TimeSpan.Zero
+            };
+    });
+
+builder.Services.AddAuthorization();
 var app = builder.Build();
 if (args.Contains("--migrate"))
 {
@@ -73,9 +135,13 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+app.UseAuthentication();
+
 app.UseAuthorization();
 
 app.MapControllers();
+
+app.Run();
 
 app.Run();
 app.Run();
