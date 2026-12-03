@@ -1,11 +1,13 @@
 ﻿using High_Traffic_E_Commerce_Inventory_Order_System.Dto_s.CustomerDto_s;
 using High_Traffic_E_Commerce_Inventory_Order_System.interfaces;
 using High_Traffic_E_Commerce_Inventory_Order_System.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace High_Traffic_E_Commerce_Inventory_Order_System.Controllers
 {
     [ApiController]
+    [Authorize(Policy = "ManageCustomers")]
     [Route("api/customer")]
     public class CustomerController : ControllerBase
     {
@@ -35,6 +37,7 @@ namespace High_Traffic_E_Commerce_Inventory_Order_System.Controllers
 
         }
         [HttpPut("{customerId}")]
+
         public async Task<IActionResult>UpdateCustomer(int customerId, [FromBody]UpdateCustomer customer, CancellationToken cancellationToken)
         {
             await customerServices.UpadateCustomer(customerId, customer, cancellationToken);
@@ -42,6 +45,7 @@ namespace High_Traffic_E_Commerce_Inventory_Order_System.Controllers
 
         }
         [HttpDelete("{customerId}")]
+        [Authorize(Policy = "AdminOnly")]
         public async Task<IActionResult>DeleteCustomer(int customerId , CancellationToken canellationToken)
         {
             await customerServices.DeleteCustomer(customerId, canellationToken);
