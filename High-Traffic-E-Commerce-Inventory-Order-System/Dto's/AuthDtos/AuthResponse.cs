@@ -2,5 +2,14 @@
 {
     public record AuthResponse
     {
+        public int UserId { get; init; }
+
+        public string Email { get; init; } = string.Empty;
+
+        public string Role { get; init; } = string.Empty;
+
+        public string AccessToken { get; init; } = string.Empty;
+
+        public string TokenType { get; init; } = "Bearer";
     }
 }

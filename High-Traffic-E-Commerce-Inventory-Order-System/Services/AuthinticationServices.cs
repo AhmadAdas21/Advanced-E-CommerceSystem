@@ -1,4 +1,6 @@
-﻿using High_Traffic_E_Commerce_Inventory_Order_System.DataBase;
+﻿using Azure.Core;
+using High_Traffic_E_Commerce_Inventory_Order_System.DataBase;
+using High_Traffic_E_Commerce_Inventory_Order_System.Dto_s.AuthDtos;
 using High_Traffic_E_Commerce_Inventory_Order_System.Dto_s.UserDtos;
 using High_Traffic_E_Commerce_Inventory_Order_System.interfaces;
 using High_Traffic_E_Commerce_Inventory_Order_System.models.UsersModels;
@@ -11,12 +13,14 @@ namespace High_Traffic_E_Commerce_Inventory_Order_System.Services
     {
         private readonly DataBaseContext database;
         private readonly IPasswordHasher<User> passwordHasher;
-        public AuthinticationServices(DataBaseContext database,IPasswordHasher<User>passwordHasher)
+        private readonly IJwtService jwtService;
+        public AuthinticationServices(DataBaseContext database,IPasswordHasher<User>passwordHasher,IJwtService jwtService)
         {
             this.database = database;
             this.passwordHasher = passwordHasher;
+            this.jwtService = jwtService;
         }
-        public async Task<GetUser> SignInService(SignInDto user, CancellationToken cancellationToken)
+        public async Task<AuthResponse> SignInService(SignInDto user, CancellationToken cancellationToken)
         {
             if (user == null)
             {
@@ -41,16 +45,20 @@ namespace High_Traffic_E_Commerce_Inventory_Order_System.Services
             {
                 existingUser.PasswordHash = passwordHasher.HashPassword(existingUser, user.Password!);
                 await database.SaveChangesAsync(cancellationToken);
-                return new GetUser
+                return new AuthResponse
                 {
                     Email = user.Email,
+                   
                 };
             }
 
-            
-            return new GetUser
+            var accessToken =jwtService.GenerateAccessToken(existingUser);
+            return new AuthResponse
             {
-                Email = user.Email,
+                UserId = existingUser.UserId,
+                Email = existingUser.Email!,
+                Role = existingUser.Role,
+                AccessToken = accessToken
             };
         }
         public async Task<GetUser> SignUpService(SignUpDto user, CancellationToken cancellationToken)
