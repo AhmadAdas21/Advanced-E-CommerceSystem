@@ -76,6 +76,24 @@ namespace High_Traffic_E_Commerce_Inventory_Order_System.Controllers
         [Authorize(Policy = "PlaceOrders")]
         public async Task<IActionResult> CreateOrder([FromBody] CreateOrder order, CancellationToken cancellationToken)
         {
+            var userId = User.FindFirstValue("sub");
+
+            if (!int.TryParse(userId, out var currentUserId))
+            {
+                return Unauthorized();
+            }
+
+            var customerId = await database.Customers.AsNoTracking().Where(c => c.UserId == currentUserId).Select(c => (int?)c.CustomerId).FirstOrDefaultAsync(cancellationToken);
+
+            if (customerId == null)
+            {
+                return Forbid();
+            }
+
+            order = order with
+            {
+                CustomerId = customerId.Value
+            };
             var createdOrder = await orderServices.CreateOrder(order, cancellationToken);
             if (createdOrder.IsSuccess)
             {
