@@ -14,11 +14,13 @@ namespace High_Traffic_E_Commerce_Inventory_Order_System.Services
         private readonly DataBaseContext database;
         private readonly IPasswordHasher<User> passwordHasher;
         private readonly IJwtService jwtService;
-        public AuthinticationServices(DataBaseContext database,IPasswordHasher<User>passwordHasher,IJwtService jwtService)
+        private readonly IRefreshTokenService refreshTokenService;
+        public AuthinticationServices(DataBaseContext database,IPasswordHasher<User>passwordHasher,IJwtService jwtService,IRefreshTokenService refreshTokenService)
         {
             this.database = database;
             this.passwordHasher = passwordHasher;
             this.jwtService = jwtService;
+            this.refreshTokenService = refreshTokenService;
         }
         public async Task<AuthResponse> SignInService(SignInDto user, CancellationToken cancellationToken)
         {
@@ -49,12 +51,16 @@ namespace High_Traffic_E_Commerce_Inventory_Order_System.Services
             }
 
             var accessToken =jwtService.GenerateAccessToken(existingUser);
+
+            var refreshToken =await refreshTokenService.CreateAsync(existingUser.UserId,cancellationToken);
+
             return new AuthResponse
             {
                 UserId = existingUser.UserId,
                 Email = existingUser.Email!,
                 Role = existingUser.Role,
-                AccessToken = accessToken
+                AccessToken = accessToken,
+                RefreshToken = refreshToken
             };
         }
         public async Task<GetUser> SignUpService(SignUpDto user, CancellationToken cancellationToken)
