@@ -5,6 +5,7 @@ using High_Traffic_E_Commerce_Inventory_Order_System.Dto_s.OrderDto_s;
 using High_Traffic_E_Commerce_Inventory_Order_System.interfaces;
 using High_Traffic_E_Commerce_Inventory_Order_System.models.UsersModels;
 using High_Traffic_E_Commerce_Inventory_Order_System.ResultPattern;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -12,6 +13,7 @@ using Microsoft.EntityFrameworkCore;
 namespace High_Traffic_E_Commerce_Inventory_Order_System.Controllers
 {
     [ApiController]
+    [Authorize]
     [Route("api/orders")]
     public class OrderController:ControllerBase
     {
@@ -23,6 +25,7 @@ namespace High_Traffic_E_Commerce_Inventory_Order_System.Controllers
             this.database = dataBase;
         }
         [HttpGet]
+        [Authorize(Policy = "AdminOnly")]
         public async Task<IActionResult>GetOrders(CancellationToken cancellationToken)
         {
             var orders= await orderServices.GetOrders(cancellationToken);
@@ -31,6 +34,10 @@ namespace High_Traffic_E_Commerce_Inventory_Order_System.Controllers
         [HttpGet("{orderId:int}")]
         public async Task<IActionResult>SearchOrder([FromRoute(Name = "orderId")] int OrderId,CancellationToken cancellationToken)
         {
+            if (!await CanAccessOrderAsync(OrderId, cancellationToken))
+            {
+                return NotFound();
+            }
             var order =await orderServices.SearchOrder(OrderId,cancellationToken);
             if (order.IsSuccess)
             {
@@ -65,6 +72,8 @@ namespace High_Traffic_E_Commerce_Inventory_Order_System.Controllers
         
         [Auditable("CreateOrder")]
         [HttpPost]
+     
+        [Authorize(Policy = "PlaceOrders")]
         public async Task<IActionResult> CreateOrder([FromBody] CreateOrder order, CancellationToken cancellationToken)
         {
             var createdOrder = await orderServices.CreateOrder(order, cancellationToken);
@@ -93,6 +102,10 @@ namespace High_Traffic_E_Commerce_Inventory_Order_System.Controllers
         [ProducesResponseType(StatusCodes.Status409Conflict)]
         public async Task<IActionResult> CancelOrder(int orderId, [FromBody] CancelOrder order, CancellationToken cancellationToken)
         {
+            if (!await CanAccessOrderAsync(orderId, cancellationToken))
+            {
+                return NotFound();
+            }
             var cancelledOrder = await orderServices.CancelOrder(orderId, order, cancellationToken);
             if (cancelledOrder.IsSuccess)
             {
