@@ -1,8 +1,8 @@
 # High-Traffic E-Commerce Inventory & Order System
 
-A backend REST API designed to handle concurrent e-commerce operations while maintaining inventory consistency, transactional integrity, and efficient data access.
+A high-performance backend REST API designed to handle concurrent e-commerce operations while maintaining inventory consistency, transactional integrity, secure access control, and efficient data access.
 
-The project focuses on concurrency handling, design patterns, database optimization, Redis caching, automated testing, and containerized deployment.
+The project focuses on advanced backend engineering, including concurrency control, JWT authentication, refresh token rotation, resource ownership validation, database optimization, Redis caching, extensible design patterns, automated testing, performance benchmarking, and containerized deployment.
 
 ## Technology Stack
 
@@ -16,6 +16,10 @@ The project focuses on concurrency handling, design patterns, database optimizat
 - Moq
 - WebApplicationFactory
 - Swagger / OpenAPI
+- ASP.NET Core JWT Bearer Authentication
+- ASP.NET Core Identity PasswordHasher
+- Role-Based and Policy-Based Authorization
+- SQL Server Application Locks (sp_getapplock)
 
 ## Architecture
 
@@ -24,11 +28,18 @@ The project follows a Layered Monolithic Architecture with a clear separation of
 ```text
 HTTP Client
     |
+Authentication Middleware (JWT)
+    |
+Authorization Policies
+    |
 Controllers / DTOs
     |
 Service Interfaces
     |
 Business Services
+    |--- Authentication Service
+    |--- JWT Service
+    |--- Refresh Token Service
     |--- Pricing Engine
     |--- Notification System
     |--- Auditing
@@ -97,9 +108,136 @@ Advanced C# features include generics, records, asynchronous programming, patter
 - Prevent inventory overselling.
 - Cancel pending orders.
 - Restore inventory upon successful cancellation.
+## Authentication & Authorization
 
+The application implements JWT-based authentication and layered authorization to protect business operations and enforce resource ownership.
+
+### Authentication Features
+
+- User registration and authentication.
+- Secure password hashing using ASP.NET Core Identity PasswordHasher.
+- Automatic password rehashing when required.
+- JWT access tokens signed using HMAC-SHA256.
+- Issuer, audience, signature, algorithm, and expiration validation.
+- Cryptographically secure refresh token generation.
+- SHA-256 refresh token hashing before database persistence.
+- Refresh token rotation and revocation.
+- Refresh token reuse detection.
+- Token family-based session management.
+- Distributed concurrency control using SQL Server application locks.
+- Swagger Bearer token integration.
+- Sensitive property protection during JSON serialization.
+
+### Token Configuration
+
+| Token | Configuration |
+|---|---|
+| Access Token | JWT |
+| Signing Algorithm | HS256 |
+| Minimum Signing Key Size | 256 bits |
+| Access Token Lifetime | 20 minutes |
+| Refresh Token Entropy | 512 bits |
+| Refresh Token Storage | SHA-256 hash |
+| Refresh Token Lifetime | 1 day |
+| Session Expiration | Absolute |
+
+Token lifetimes are configurable through application settings.
+
+### Refresh Token Rotation
+
+Each successful refresh operation:
+
+1. Hashes the refresh token received from the client.
+2. Retrieves the corresponding token and session family.
+3. Acquires a transaction-scoped SQL Server application lock.
+4. Validates token expiration and revocation status.
+5. Generates a new access token and refresh token.
+6. Revokes the previous refresh token.
+7. Persists the changes within a database transaction.
+8. Returns the new token pair.
+
+The replacement refresh token retains the original session expiration time.
+
+### Token Reuse Detection
+
+Refresh tokens are grouped into session families using a unique FamilyId.
+
+If a previously revoked refresh token is reused, the application revokes all remaining active refresh tokens belonging to the same family.
+
+This mechanism limits further refresh operations when a previously issued token is compromised.
+
+### Distributed Concurrency Control
+
+Refresh token rotation and revocation use SQL Server's sp_getapplock with transaction-scoped exclusive locks.
+
+Unlike process-local synchronization mechanisms, SQL Server application locks coordinate operations across application instances connected to the same database.
+
+Additional RowVersion concurrency protection is configured on refresh token entities.
+
+### Authorization
+
+The application supports four user roles:
+
+- User
+- Admin
+- InventoryManager
+- Support
+
+| Permission | User | Admin | InventoryManager | Support |
+|---|---|---|---|---|
+| Browse products | Yes | Yes | Yes | Yes |
+| Create and update products | No | Yes | Yes | No |
+| Create personal orders | Yes | No | No | No |
+| View and cancel owned orders | Yes | Yes | No | No |
+| View all orders | No | Yes | No | No |
+| Manage customers | No | Yes | No | Yes |
+| Delete customers | No | Yes | No | No |
+
+Product browsing is also available to anonymous users.
+
+### Resource Ownership Validation
+
+Order access is restricted to the corresponding account owner or an administrator.
+
+The authenticated user identifier is extracted from the validated JWT and matched against the customer associated with the requested order.
+
+During order creation, the server resolves the CustomerId from the authenticated account rather than trusting the CustomerId supplied by the client.
+
+This prevents users from creating orders on behalf of unrelated customers or accessing orders belonging to other accounts.
+
+### User-Customer Relationship
+
+User accounts and customer profiles are connected through an optional one-to-one database relationship.
+
+New user registrations automatically create an associated customer profile within the same database save operation.
+
+A filtered unique index prevents multiple customer profiles from being linked to the same user.
+
+### Security Trade-offs and Limitations
+
+- Logout revokes the refresh token family but does not immediately invalidate previously issued access tokens.
+- Access tokens remain valid until their configured expiration.
+- Refresh token reuse detection follows a strict session revocation policy.
+- Clients should avoid concurrent refresh requests for the same session.
+- Existing customer records require verified account linking.
+- Authentication-specific automated tests have not yet been added.
+- Rate limiting, email verification, password recovery, and multi-factor authentication remain future improvements.
 ## API Endpoints
+### Authentication
 
+| Method | Endpoint | Access |
+|---|---|---|
+| POST | `/api/auth/signup` | Public |
+| POST | `/api/auth/signin` | Public |
+| POST | `/api/auth/refresh` | Valid refresh token |
+| POST | `/api/auth/logout` | Refresh token |
+
+### Users
+
+| Method | Endpoint | Access |
+|---|---|---|
+| GET | `/api/user/me` | Authenticated |
+| GET | `/api/user/admin` | Admin |
 ### Products
 
 | Method | Endpoint |
