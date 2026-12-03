@@ -34,7 +34,7 @@ namespace High_Traffic_E_Commerce_Inventory_Order_System.Services
             var existingUser = await database.Users.FirstOrDefaultAsync(x => x.Email == user.Email, cancellationToken);
             if (existingUser == null)
             {
-                throw new ArgumentException("Invalid email or password");
+                throw new UnauthorizedAccessException("Invalid email or password");
             }
 
             var verificationPass = passwordHasher.VerifyHashedPassword(existingUser, existingUser.PasswordHash, user.Password!);
@@ -75,7 +75,7 @@ namespace High_Traffic_E_Commerce_Inventory_Order_System.Services
             var emailExistAlready = await database.Users.AsNoTracking().FirstOrDefaultAsync(x => x.Email == user.Email);
             if (emailExistAlready != null)
             {
-                throw new ArgumentException(" this email is already registerd ");
+                throw new InvalidOperationException("Email already registered");
             }
             var newUser = new User
             {
