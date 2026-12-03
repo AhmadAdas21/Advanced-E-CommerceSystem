@@ -5,7 +5,8 @@ using High_Traffic_E_Commerce_Inventory_Order_System.models.JwtAuth;
 using High_Traffic_E_Commerce_Inventory_Order_System.models.UsersModels;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
-
+using System.Security.Cryptography;
+using System.Text;
 namespace High_Traffic_E_Commerce_Inventory_Order_System.Services
 {
     public class JwtService:IJwtService
@@ -21,11 +22,9 @@ namespace High_Traffic_E_Commerce_Inventory_Order_System.Services
         {
             var claims = new List<Claim>
             {
-                new Claim(JwtRegisteredClaimNames.Sub,user.UserId.ToString()
-                ),
+                new Claim(JwtRegisteredClaimNames.Sub,user.UserId.ToString()),
 
-                new Claim(JwtRegisteredClaimNames.Email,user.Email!
-                ),
+                new Claim(JwtRegisteredClaimNames.Email,user.Email! ),
 
                 new Claim("role", user.Role),
 
@@ -46,6 +45,21 @@ namespace High_Traffic_E_Commerce_Inventory_Order_System.Services
             );
 
             return new JwtSecurityTokenHandler().WriteToken(token);
+        }
+        public string GenerateRefreshToken()
+        {
+            var randomBytes =RandomNumberGenerator.GetBytes(64);
+
+            return Convert.ToBase64String(randomBytes);
+        }
+
+        public string HashRefreshToken(string refreshToken)
+        {
+            var tokenBytes =Encoding.UTF8.GetBytes(refreshToken);
+
+            var hash = SHA256.HashData(tokenBytes);
+
+            return Convert.ToHexString(hash);
         }
     }
 }

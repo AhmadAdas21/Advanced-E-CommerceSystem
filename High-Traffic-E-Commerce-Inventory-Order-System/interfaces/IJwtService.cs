@@ -5,5 +5,9 @@ namespace High_Traffic_E_Commerce_Inventory_Order_System.interfaces
     public interface IJwtService
     {
         string GenerateAccessToken(User user);
+
+        string GenerateRefreshToken();
+
+        string HashRefreshToken(string refreshToken);
     }
 }
