@@ -77,6 +77,12 @@ Business Services
 | SemaphoreSlim | Reduces cache stampedes within an application instance. |
 | SQL Projection | Retrieves only the required database columns. |
 | AsNoTracking | Reduces tracking overhead for read-only queries. |
+| Policy-Based Authorization | Centralizes permission management. |
+| Resource Ownership Validation | Restricts access to user-owned orders. |
+| Refresh Token Rotation | Replaces tokens after successful renewal. |
+| Token Family Management | Enables session revocation and reuse detection. |
+| Distributed Application Locks | Coordinates token operations across API instances. |
+| Cryptographic Hashing | Protects passwords and stored refresh tokens. |
 
 Advanced C# features include generics, records, asynchronous programming, pattern matching, custom attributes, reflection, cancellation tokens, and synchronization primitives.
 
@@ -337,6 +343,12 @@ This prevents repeated cancellation requests from restoring stock multiple times
 The relational database contains the following main entities:
 
 ```text
+User
+    |
+    |--- One-to-Many ---> RefreshToken
+    |
+    | Optional One-to-One
+    |
 Customer
     |
     | One-to-Many
