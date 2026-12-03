@@ -1,7 +1,12 @@
-﻿using High_Traffic_E_Commerce_Inventory_Order_System.DataBase;
+﻿using Azure.Core;
+using High_Traffic_E_Commerce_Inventory_Order_System.DataBase;
+using High_Traffic_E_Commerce_Inventory_Order_System.Dto_s.AuthDtos;
 using High_Traffic_E_Commerce_Inventory_Order_System.Dto_s.UserDtos;
 using High_Traffic_E_Commerce_Inventory_Order_System.interfaces;
+using High_Traffic_E_Commerce_Inventory_Order_System.models.customer_model;
 using High_Traffic_E_Commerce_Inventory_Order_System.models.UsersModels;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 
 namespace High_Traffic_E_Commerce_Inventory_Order_System.Services
@@ -9,32 +14,55 @@ namespace High_Traffic_E_Commerce_Inventory_Order_System.Services
     public class AuthinticationServices:IAuthinticationServices
     {
         private readonly DataBaseContext database;
-        public AuthinticationServices(DataBaseContext database)
+        private readonly IPasswordHasher<User> passwordHasher;
+        private readonly IJwtService jwtService;
+        private readonly IRefreshTokenService refreshTokenService;
+        public AuthinticationServices(DataBaseContext database,IPasswordHasher<User>passwordHasher,IJwtService jwtService,IRefreshTokenService refreshTokenService)
         {
             this.database = database;
+            this.passwordHasher = passwordHasher;
+            this.jwtService = jwtService;
+            this.refreshTokenService = refreshTokenService;
         }
-        public async Task<GetUser> SignInService(SignInDto user, CancellationToken cancellationToken)
+        public async Task<AuthResponse> SignInService(SignInDto user, CancellationToken cancellationToken)
         {
             if (user == null)
             {
                 throw new ArgumentNullException("user");
-
             }
-            var emailMatched = await database.Users.AsNoTracking().FirstOrDefaultAsync(x => x.Email == user.Email);
-            if (emailMatched == null)
-            {
-                throw new ArgumentException($"no user with this email {user.Email}", user.Email);
 
-            }
-            var passExist = await database.Users.AsNoTracking().FirstOrDefaultAsync(x => x.Password == user.Password);
-            if (passExist == null)
+            var existingUser = await database.Users.FirstOrDefaultAsync(x => x.Email == user.Email, cancellationToken);
+            if (existingUser == null)
             {
-                throw new ArgumentException("the passowrd is not correct");
+                throw new UnauthorizedAccessException("Invalid email or password");
             }
-            return new GetUser
-            {
-                Email = user.Email,
 
+            var verificationPass = passwordHasher.VerifyHashedPassword(existingUser, existingUser.PasswordHash, user.Password!);
+
+
+            if (verificationPass == PasswordVerificationResult.Failed)
+            {
+                throw new UnauthorizedAccessException("Invalid email or password");
+            }
+
+            if (verificationPass == PasswordVerificationResult.SuccessRehashNeeded)
+            {
+                existingUser.PasswordHash = passwordHasher.HashPassword(existingUser, user.Password!);
+                await database.SaveChangesAsync(cancellationToken);
+                
+            }
+
+            var accessToken =jwtService.GenerateAccessToken(existingUser);
+
+            var refreshToken =await refreshTokenService.CreateAsync(existingUser.UserId,cancellationToken);
+
+            return new AuthResponse
+            {
+                UserId = existingUser.UserId,
+                Email = existingUser.Email!,
+                Role = existingUser.Role,
+                AccessToken = accessToken,
+                RefreshToken = refreshToken
             };
         }
         public async Task<GetUser> SignUpService(SignUpDto user, CancellationToken cancellationToken)
@@ -47,18 +75,37 @@ namespace High_Traffic_E_Commerce_Inventory_Order_System.Services
             var emailExistAlready = await database.Users.AsNoTracking().FirstOrDefaultAsync(x => x.Email == user.Email);
             if (emailExistAlready != null)
             {
-                throw new ArgumentException(" this email is already registerd ");
+                throw new InvalidOperationException("Email already registered");
             }
             var newUser = new User
             {
                 Email = user.Email,
-                Password = user.Password,
+              //  PasswordHash = user.Password,
                 FirstName = user.FirstName,
                 LastName = user.LastName,
                 PhoneNumber = user.PhoneNumber
             };
-            await database.Users.AddAsync(newUser);
-            await database.SaveChangesAsync();
+            newUser.PasswordHash = passwordHasher.HashPassword(newUser,user.Password!);
+            var customer = new Customer
+            {
+                User = newUser,
+
+                CustomerName =$"{newUser.FirstName} {newUser.LastName}".Trim(),
+                CustomerEmail = newUser.Email!,
+                CustomerPhone = newUser.PhoneNumber ?? string.Empty,
+                IsVip = false
+            };
+
+            await database.Customers.AddAsync(customer,cancellationToken);
+            try
+            {
+                await database.SaveChangesAsync(cancellationToken);
+            }
+            catch (DbUpdateException ex)
+                when (ex.InnerException is SqlException sqlEx&& (sqlEx.Number == 2601|| sqlEx.Number == 2627))
+            {
+                throw new InvalidOperationException("Email already registered",ex);
+            }
             return new GetUser
             {
                 Email = user.Email,

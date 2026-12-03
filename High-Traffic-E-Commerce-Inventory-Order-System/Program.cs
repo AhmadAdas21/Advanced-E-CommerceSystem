@@ -10,6 +10,12 @@ using High_Traffic_E_Commerce_Inventory_Order_System.NotifcationSystem.Communica
 using High_Traffic_E_Commerce_Inventory_Order_System.NotifcationSystem.Interfaces;
 using High_Traffic_E_Commerce_Inventory_Order_System.NotifcationSystem;
 using High_Traffic_E_Commerce_Inventory_Order_System.Auditing;
+using High_Traffic_E_Commerce_Inventory_Order_System.models.UsersModels;
+using Microsoft.AspNetCore.Identity;
+using High_Traffic_E_Commerce_Inventory_Order_System.models.JwtAuth;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi.Models;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -34,11 +40,41 @@ builder.Services.AddScoped<ICustomerServices, CustomerServices>();
 builder.Services.AddScoped<IProductServices, ProductServices>();
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(options =>
+{
+    options.AddSecurityDefinition("Bearer",
+        new OpenApiSecurityScheme
+        {
+            Name = "Authorization",
+            Type = SecuritySchemeType.Http,
+            Scheme = "bearer",
+            BearerFormat = "JWT",
+            In = ParameterLocation.Header,
+            Description = "Enter your JWT access token"
+        });
+
+    options.AddSecurityRequirement(
+        new OpenApiSecurityRequirement
+        {
+            {
+                new OpenApiSecurityScheme
+                {
+                    Reference = new OpenApiReference
+                    {
+                        Type = ReferenceType.SecurityScheme,
+                        Id = "Bearer"
+                    }
+                },
+                Array.Empty<string>()
+            }
+        });
+});
 builder.Services.AddExceptionHandler<OrderConflictExceptionHandler>();
 builder.Services.AddScoped<IPricingEngine, PricingEngine>();
 builder.Services.Configure<PricingRulesOptions>(builder.Configuration.GetSection("Pricing"));
+builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
 
+builder.Services.AddScoped<IAuthinticationServices, AuthinticationServices>();
 builder.Services.AddScoped<IPricingStrategySelector,PricingStrategySelector>();
 builder.Services.AddProblemDetails();
 builder.Services.AddTransient<INotificationSystem, EmailNotificationChanel>();
@@ -46,6 +82,85 @@ builder.Services.AddTransient<INotificationSystem, SmsNotificationChanel>();
 builder.Services.AddTransient<INotificationSystem, PushNotificationChanel>();
 
 builder.Services.AddScoped<INotificationService, NotificationService>();
+builder.Services.Configure<JwtSettings>(
+    builder.Configuration.GetSection("JwtSettings")
+);
+
+builder.Services.AddScoped<IJwtService, JwtService>();
+
+var jwtSettings = builder.Configuration
+    .GetSection("JwtSettings")
+    .Get<JwtSettings>()
+    ?? throw new InvalidOperationException(
+        "JWT settings are missing"
+    );
+
+var signingKey = Convert.FromBase64String(
+    jwtSettings.SecretKey
+);
+
+if (signingKey.Length < 32)
+{
+    throw new InvalidOperationException(
+        "JWT signing key must be at least 256 bits"
+    );
+}
+
+builder.Services
+    .AddAuthentication(
+        JwtBearerDefaults.AuthenticationScheme
+    )
+    .AddJwtBearer(options =>
+    {
+        options.MapInboundClaims = false;
+
+        options.TokenValidationParameters =
+            new TokenValidationParameters
+            {
+                ValidateIssuer = true,
+                ValidateAudience = true,
+                ValidateLifetime = true,
+                ValidateIssuerSigningKey = true,
+
+                ValidIssuer = jwtSettings.Issuer,
+
+                ValidAudience = jwtSettings.Audience,
+
+                IssuerSigningKey =new SymmetricSecurityKey(signingKey),
+
+                ValidAlgorithms = new[]
+                {
+                    SecurityAlgorithms.HmacSha256
+                },
+
+                NameClaimType = "sub",
+                RoleClaimType = "role",
+
+                ClockSkew = TimeSpan.Zero
+            };
+    });
+
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("ManageProducts", policy =>
+        policy.RequireRole(
+            UserRoles.Admin,
+            UserRoles.InventoryManager
+        ));
+
+    options.AddPolicy("ManageCustomers", policy =>
+        policy.RequireRole(
+            UserRoles.Admin,
+            UserRoles.Support
+        ));
+
+    options.AddPolicy("AdminOnly", policy =>
+        policy.RequireRole(UserRoles.Admin));
+
+    options.AddPolicy("PlaceOrders", policy =>
+        policy.RequireRole(UserRoles.User));
+});
+builder.Services.AddScoped<IRefreshTokenService, RefreshTokenService>();
 var app = builder.Build();
 if (args.Contains("--migrate"))
 {
@@ -69,11 +184,15 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+app.UseAuthentication();
+
 app.UseAuthorization();
 
 app.MapControllers();
 
+
+
 app.Run();
-app.Run();
+
 
 public partial class Program { }
