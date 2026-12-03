@@ -21,19 +21,41 @@ namespace High_Traffic_E_Commerce_Inventory_Order_System.Controllers
 
         [HttpPost("signin")]
         [AllowAnonymous]
-        public async Task<IActionResult> SignInService(SignInDto user, CancellationToken cancellationToken)
+        public async Task<IActionResult> SignInService(SignInDto user,CancellationToken cancellationToken)
         {
-            var existUser = await authinticationServices.SignInService(user, cancellationToken);
-            return Ok(existUser);
+            try
+            {
+                var existUser = await authinticationServices.SignInService(user, cancellationToken);
+
+                return Ok(existUser);
+            }
+            catch (UnauthorizedAccessException)
+            {
+                return Unauthorized(new
+                {
+                    Message = "Invalid email or password"
+                });
+            }
         }
 
         [HttpPost("signup")]
         [AllowAnonymous]
-        public async Task<IActionResult> SignUpService(SignUpDto user, CancellationToken cancellationToken)
+        public async Task<IActionResult> SignUpService(SignUpDto user,CancellationToken cancellationToken)
         {
-            var newUser = await authinticationServices.SignUpService(user, cancellationToken);
-           
-            return Created(string.Empty, newUser);
+            try
+            {
+                var newUser = await authinticationServices.SignUpService(user, cancellationToken);
+
+                return Created(string.Empty, newUser);
+            }
+            catch (InvalidOperationException ex)
+                when (ex.Message == "Email already registered")
+            {
+                return Conflict(new
+                {
+                    Message = "Account registration conflict"
+                });
+            }
         }
         [HttpPost("refresh")]
         [AllowAnonymous]

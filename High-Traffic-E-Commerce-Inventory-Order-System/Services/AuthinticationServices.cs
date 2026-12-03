@@ -6,6 +6,7 @@ using High_Traffic_E_Commerce_Inventory_Order_System.interfaces;
 using High_Traffic_E_Commerce_Inventory_Order_System.models.customer_model;
 using High_Traffic_E_Commerce_Inventory_Order_System.models.UsersModels;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 
 namespace High_Traffic_E_Commerce_Inventory_Order_System.Services
@@ -33,7 +34,7 @@ namespace High_Traffic_E_Commerce_Inventory_Order_System.Services
             var existingUser = await database.Users.FirstOrDefaultAsync(x => x.Email == user.Email, cancellationToken);
             if (existingUser == null)
             {
-                throw new ArgumentException($"no user with this email {user.Email}", user.Email);
+                throw new ArgumentException("Invalid email or password");
             }
 
             var verificationPass = passwordHasher.VerifyHashedPassword(existingUser, existingUser.PasswordHash, user.Password!);
@@ -96,7 +97,15 @@ namespace High_Traffic_E_Commerce_Inventory_Order_System.Services
             };
 
             await database.Customers.AddAsync(customer,cancellationToken);
-            await database.SaveChangesAsync(cancellationToken);
+            try
+            {
+                await database.SaveChangesAsync(cancellationToken);
+            }
+            catch (DbUpdateException ex)
+                when (ex.InnerException is SqlException sqlEx&& (sqlEx.Number == 2601|| sqlEx.Number == 2627))
+            {
+                throw new InvalidOperationException("Email already registered",ex);
+            }
             return new GetUser
             {
                 Email = user.Email,
