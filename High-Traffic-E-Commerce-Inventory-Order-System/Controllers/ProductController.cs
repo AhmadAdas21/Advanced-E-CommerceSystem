@@ -1,10 +1,13 @@
 ﻿using High_Traffic_E_Commerce_Inventory_Order_System.Dto_s.ProductDto_s;
 using High_Traffic_E_Commerce_Inventory_Order_System.interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace High_Traffic_E_Commerce_Inventory_Order_System.Controllers
 {
     [ApiController]
+    [Authorize]
+
     [Route("api/product")]
     public class ProductController:ControllerBase
     {
@@ -17,6 +20,7 @@ namespace High_Traffic_E_Commerce_Inventory_Order_System.Controllers
 
 
         [HttpGet]
+        [AllowAnonymous]
         public async Task<IActionResult>GetAllProducts(CancellationToken cancellationToken)
         {
             var products= await productServices.GetAllProducts(cancellationToken);
@@ -26,6 +30,7 @@ namespace High_Traffic_E_Commerce_Inventory_Order_System.Controllers
 
 
         [HttpGet("id/{productId:int}")]
+        [AllowAnonymous]
         public async Task<IActionResult> SearchProduct(int productId,CancellationToken cancellationToken)
         {
             var product = await productServices.SearchProduct(productId, cancellationToken);
@@ -35,6 +40,7 @@ namespace High_Traffic_E_Commerce_Inventory_Order_System.Controllers
 
 
         [HttpPost]
+        [Authorize(Policy = "ManageProducts")]
         public async Task<IActionResult> CreateProduct([FromBody] CreateProduct product, CancellationToken cancellationToken)
         {
             await productServices.CreateProduct(product, cancellationToken);
@@ -46,6 +52,7 @@ namespace High_Traffic_E_Commerce_Inventory_Order_System.Controllers
 
 
         [HttpPut("id/{productId:int}")]
+        [Authorize(Policy = "ManageProducts")]
         public async Task<IActionResult>UpdateProduct(int productId,[FromBody]UpdateProduct product, CancellationToken cancellationToken)
         {
             await productServices.UpdateProduct(productId, product, cancellationToken);
@@ -55,6 +62,7 @@ namespace High_Traffic_E_Commerce_Inventory_Order_System.Controllers
 
 
         [HttpGet("sku/{SKU}")]
+        [AllowAnonymous]
         public async Task <IActionResult>SearchProductBySKU(string SKU,CancellationToken cancellationToken)
         {
             var product= await productServices.SearchProductBySKU(SKU, cancellationToken);
