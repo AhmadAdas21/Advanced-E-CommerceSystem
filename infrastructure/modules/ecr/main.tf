@@ -5,3 +5,12 @@ terraform {
     }
   }
 }
+resource "aws_ecr_repository" "app" {
+  name = "${var.project_name}-${var.environment}-api"
+
+  force_delete = var.force_delete
+
+  tags = {
+    Name = "${var.project_name}-${var.environment}-ecr"
+  }
+}
