@@ -45,6 +45,13 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "compute", "compute", "{6CA4
 		infrastructure\modules\compute\variables.tf = infrastructure\modules\compute\variables.tf
 	EndProjectSection
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "bootstrap", "bootstrap", "{6D03B01D-79A3-483A-8953-36E957B2382A}"
+	ProjectSection(SolutionItems) = preProject
+		infrastructure\bootstrap\providers.tf = infrastructure\bootstrap\providers.tf
+		infrastructure\bootstrap\variables.tf = infrastructure\bootstrap\variables.tf
+		infrastructure\bootstrap\versions.tf = infrastructure\bootstrap\versions.tf
+	EndProjectSection
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -70,6 +77,7 @@ Global
 		{AC3EF5CC-94C9-4CBE-B6A8-F4C29822BBF6} = {C0169F21-DBE0-4C45-8D08-A7F7C2F13DB6}
 		{848CBE40-0E0A-4F45-B72F-682FB389688D} = {C0169F21-DBE0-4C45-8D08-A7F7C2F13DB6}
 		{6CA455FB-2088-4A50-9D16-BE67B202E33B} = {C0169F21-DBE0-4C45-8D08-A7F7C2F13DB6}
+		{6D03B01D-79A3-483A-8953-36E957B2382A} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {0DD7F16A-3763-4717-8376-B7FAB6B5953A}
