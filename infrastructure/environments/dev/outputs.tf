@@ -50,3 +50,22 @@ output "ec2_ami_id" {
   description = "Application EC2 AMI ID"
   value       = module.compute.ami_id
 }
+output "public_subnet_ids" {
+  description = "Public subnet IDs"
+  value       = module.networking.public_subnet_ids
+}
+
+output "private_subnet_ids" {
+  description = "Private subnet IDs"
+  value       = module.networking.private_subnet_ids
+}
+
+output "availability_zones" {
+  description = "Deployment availability zones"
+  value       = module.networking.availability_zones
+}
+
+output "private_route_table_id" {
+  description = "Private route table ID"
+  value       = module.networking.private_route_table_id
+}

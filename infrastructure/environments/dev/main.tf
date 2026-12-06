@@ -1,10 +1,13 @@
 module "networking" {
   source = "../../modules/networking"
 
-  project_name       = var.project_name
-  environment        = var.environment
-  vpc_cidr           = var.vpc_cidr
-  public_subnet_cidr = var.public_subnet_cidr
+  project_name = var.project_name
+  environment  = var.environment
+
+  vpc_cidr                  = var.vpc_cidr
+  public_subnet_cidr        = var.public_subnet_cidr
+  second_public_subnet_cidr = var.second_public_subnet_cidr
+  private_subnet_cidrs      = var.private_subnet_cidrs
 }
 
 module "security" {
