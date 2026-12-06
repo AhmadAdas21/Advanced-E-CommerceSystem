@@ -54,6 +54,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "bootstrap", "bootstrap", "{
 		infrastructure\bootstrap\versions.tf = infrastructure\bootstrap\versions.tf
 	EndProjectSection
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "ECR", "ECR", "{96ABEE77-8038-4265-B1AB-5584146B2D54}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -80,6 +82,7 @@ Global
 		{848CBE40-0E0A-4F45-B72F-682FB389688D} = {C0169F21-DBE0-4C45-8D08-A7F7C2F13DB6}
 		{6CA455FB-2088-4A50-9D16-BE67B202E33B} = {C0169F21-DBE0-4C45-8D08-A7F7C2F13DB6}
 		{6D03B01D-79A3-483A-8953-36E957B2382A} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
+		{96ABEE77-8038-4265-B1AB-5584146B2D54} = {C0169F21-DBE0-4C45-8D08-A7F7C2F13DB6}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {0DD7F16A-3763-4717-8376-B7FAB6B5953A}
