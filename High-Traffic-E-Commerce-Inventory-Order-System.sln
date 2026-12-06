@@ -47,6 +47,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "compute", "compute", "{6CA4
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "bootstrap", "bootstrap", "{6D03B01D-79A3-483A-8953-36E957B2382A}"
 	ProjectSection(SolutionItems) = preProject
+		main.tf = main.tf
+		outputs.tf = outputs.tf
 		infrastructure\bootstrap\providers.tf = infrastructure\bootstrap\providers.tf
 		infrastructure\bootstrap\variables.tf = infrastructure\bootstrap\variables.tf
 		infrastructure\bootstrap\versions.tf = infrastructure\bootstrap\versions.tf
