@@ -88,3 +88,30 @@ output "ecr_registry_id" {
   description = "Application ECR registry ID"
   value       = module.ecr.registry_id
 }
+output "database_endpoint" {
+  value = module.database.endpoint
+}
+
+output "database_identifier" {
+  value = module.database.identifier
+}
+
+output "database_secret_arn" {
+  value = module.database.master_secret_arn
+}
+
+output "cache_endpoint" {
+  value = module.cache.endpoint
+}
+
+output "cache_port" {
+  value = module.cache.port
+}
+
+output "configuration_parameter_prefix" {
+  value = module.configuration.parameter_prefix
+}
+
+output "configuration_parameter_names" {
+  value = module.configuration.parameter_names
+}
