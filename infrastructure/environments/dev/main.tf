@@ -9,15 +9,22 @@ module "networking" {
   second_public_subnet_cidr = var.second_public_subnet_cidr
   private_subnet_cidrs      = var.private_subnet_cidrs
 }
+module "ecr" {
+  source = "../../modules/ecr"
 
+  project_name = var.project_name
+  environment  = var.environment
+  force_delete = true
+}
 module "security" {
   source = "../../modules/security"
 
   project_name = var.project_name
   environment  = var.environment
   vpc_id       = module.networking.vpc_id
-}
 
+  ecr_repository_arn = module.ecr.repository_arn
+}
 module "compute" {
   source = "../../modules/compute"
 

@@ -69,3 +69,22 @@ output "private_route_table_id" {
   description = "Private route table ID"
   value       = module.networking.private_route_table_id
 }
+output "ecr_repository_name" {
+  description = "Application ECR repository name"
+  value       = module.ecr.repository_name
+}
+
+output "ecr_repository_url" {
+  description = "Application ECR repository URL"
+  value       = module.ecr.repository_url
+}
+
+output "ecr_repository_arn" {
+  description = "Application ECR repository ARN"
+  value       = module.ecr.repository_arn
+}
+
+output "ecr_registry_id" {
+  description = "Application ECR registry ID"
+  value       = module.ecr.registry_id
+}
