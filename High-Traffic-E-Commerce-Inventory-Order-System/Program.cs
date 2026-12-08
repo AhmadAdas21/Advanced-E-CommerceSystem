@@ -161,6 +161,7 @@ builder.Services.AddAuthorization(options =>
         policy.RequireRole(UserRoles.User));
 });
 builder.Services.AddScoped<IRefreshTokenService, RefreshTokenService>();
+builder.Services.AddHealthChecks();
 var app = builder.Build();
 if (args.Contains("--migrate"))
 {
@@ -191,7 +192,7 @@ app.UseAuthorization();
 app.MapControllers();
 
 
-
+app.MapHealthChecks("/health").AllowAnonymous();
 app.Run();
 
 

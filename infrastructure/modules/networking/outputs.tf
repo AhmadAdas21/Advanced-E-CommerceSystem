@@ -22,3 +22,30 @@ output "availability_zone" {
   description = "Availability zone of the public subnet"
   value       = aws_subnet.public.availability_zone
 }
+output "public_subnet_ids" {
+  description = "Public subnet IDs across two availability zones"
+
+  value = [
+    aws_subnet.public.id,
+    aws_subnet.public_secondary.id
+  ]
+}
+
+output "private_subnet_ids" {
+  description = "Private subnet IDs"
+  value       = aws_subnet.private[*].id
+}
+
+output "private_route_table_id" {
+  description = "Private route table ID"
+  value       = aws_route_table.private.id
+}
+
+output "availability_zones" {
+  description = "Availability zones used by the network"
+
+  value = [
+    aws_subnet.public.availability_zone,
+    aws_subnet.public_secondary.availability_zone
+  ]
+}

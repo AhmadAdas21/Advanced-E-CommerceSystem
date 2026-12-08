@@ -44,3 +44,42 @@ variable "associate_public_ip" {
   type        = bool
   default     = true
 }
+variable "second_public_subnet_cidr" {
+  description = "Second public subnet CIDR"
+  type        = string
+  default     = "10.0.2.0/24"
+}
+
+variable "private_subnet_cidrs" {
+  description = "Private subnet CIDR blocks"
+  type        = list(string)
+
+  default = [
+    "10.0.11.0/24",
+    "10.0.12.0/24"
+  ]
+}
+variable "alb_allowed_cidr_blocks" {
+  description = "Trusted IPv4 CIDRs allowed to access the ALB"
+  type        = set(string)
+
+  validation {
+    condition     = length(var.alb_allowed_cidr_blocks) > 0
+    error_message = "At least one trusted CIDR must be provided."
+  }
+}
+
+variable "github_repository" {
+  type    = string
+  default = "AhmadAdas21/Advanced-E-CommerceSystem"
+}
+
+variable "github_branch" {
+  type    = string
+  default = "feature/Cloud-Infrastructure"
+}
+
+variable "existing_github_oidc_provider_arn" {
+  type    = string
+  default = null
+}

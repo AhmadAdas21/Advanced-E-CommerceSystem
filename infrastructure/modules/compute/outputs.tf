@@ -20,7 +20,7 @@ output "instance_type" {
 
 output "ami_id" {
   description = "AMI used by the EC2 instance"
-  value       = aws_instance.app.ami
+  value       = nonsensitive(aws_instance.app.ami)
 }
 
 output "availability_zone" {

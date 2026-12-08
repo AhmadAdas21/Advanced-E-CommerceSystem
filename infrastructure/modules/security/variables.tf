@@ -12,3 +12,7 @@ variable "vpc_id" {
   description = "ID of the VPC"
   type        = string
 }
+variable "ecr_repository_arn" {
+  description = "ARN of the ECR repository accessible by EC2"
+  type        = string
+}
