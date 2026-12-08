@@ -121,3 +121,76 @@ resource "aws_iam_role_policy" "app_configuration" {
     ]
   })
 }
+module "loadbalancer" {
+  source = "../../modules/loadbalancer"
+
+  project_name = var.project_name
+  environment  = var.environment
+
+  vpc_id                = module.networking.vpc_id
+  public_subnet_ids     = module.networking.public_subnet_ids
+  app_security_group_id = module.security.security_group_id
+
+  instance_id = module.compute.instance_id
+  app_port    = 8080
+
+  allowed_cidr_blocks = var.alb_allowed_cidr_blocks
+}
+
+module "monitoring" {
+  source = "../../modules/monitoring"
+
+  project_name = var.project_name
+  environment  = var.environment
+  aws_region   = var.aws_region
+
+  instance_id         = module.compute.instance_id
+  database_identifier = module.database.identifier
+
+  alb_arn_suffix = module.loadbalancer.arn_suffix
+
+  target_group_arn_suffix = (
+    module.loadbalancer.target_group_arn_suffix
+  )
+
+  log_retention_days = 7
+}
+
+module "cicd" {
+  source = "../../modules/cicd"
+
+  project_name = var.project_name
+  environment  = var.environment
+
+  github_repository = var.github_repository
+  github_branch     = var.github_branch
+
+  ecr_repository_arn = module.ecr.repository_arn
+
+  existing_oidc_provider_arn = (
+    var.existing_github_oidc_provider_arn
+  )
+}
+
+resource "aws_iam_role_policy" "application_logs" {
+  name = "${var.project_name}-${var.environment}-logs"
+  role = module.security.iam_role_name
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+
+    Statement = [
+      {
+        Sid    = "WriteApplicationLogs"
+        Effect = "Allow"
+
+        Action = [
+          "logs:CreateLogStream",
+          "logs:PutLogEvents"
+        ]
+
+        Resource = "${module.monitoring.log_group_arn}:log-stream:*"
+      }
+    ]
+  })
+}

@@ -115,3 +115,38 @@ output "configuration_parameter_prefix" {
 output "configuration_parameter_names" {
   value = module.configuration.parameter_names
 }
+output "alb_dns_name" {
+  value = module.loadbalancer.dns_name
+}
+
+output "application_url" {
+  value = module.loadbalancer.url
+}
+
+output "alb_arn" {
+  value = module.loadbalancer.arn
+}
+
+output "target_group_arn" {
+  value = module.loadbalancer.target_group_arn
+}
+
+output "cloudwatch_log_group" {
+  value = module.monitoring.log_group_name
+}
+
+output "cloudwatch_dashboard_name" {
+  value = module.monitoring.dashboard_name
+}
+
+output "cloudwatch_dashboard_url" {
+  value = module.monitoring.dashboard_url
+}
+
+output "github_actions_role_arn" {
+  value = module.cicd.github_actions_role_arn
+}
+
+output "github_oidc_provider_arn" {
+  value = module.cicd.oidc_provider_arn
+}
