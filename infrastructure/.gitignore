@@ -1,0 +1,22 @@
+# Terraform generated files
+**/.terraform/
+
+# State files
+*.tfstate
+*.tfstate.*
+
+# Variables and secrets
+*.tfvars
+*.tfvars.json
+.env
+*.pem
+
+# Executables
+*.exe
+
+# Plan files
+*.tfplan
+
+# Crash logs
+crash.log
+crash.*.log
