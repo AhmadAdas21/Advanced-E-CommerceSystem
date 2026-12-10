@@ -4,34 +4,47 @@ set -euo pipefail
 
 export DEBIAN_FRONTEND=noninteractive
 
-# Update package index
 apt-get update -y
 
-# Install dependencies
 apt-get install -y \
     ca-certificates \
     curl \
-    git
+    git \
+    unzip \
+    jq \
+    openssl
 
-# Add Docker official GPG key
+# Install AWS CLI v2
+if ! command -v aws >/dev/null 2>&1; then
+    curl -fsSL \
+        https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip \
+        -o /tmp/awscliv2.zip
+
+    unzip -q /tmp/awscliv2.zip -d /tmp/awscli-install
+
+    /tmp/awscli-install/aws/install
+
+    rm -rf /tmp/awscli-install /tmp/awscliv2.zip
+fi
+
+# Configure Docker repository
 install -m 0755 -d /etc/apt/keyrings
 
-curl -fsSL https://download.docker.com/linux/ubuntu/gpg \
+curl -fsSL \
+    https://download.docker.com/linux/ubuntu/gpg \
     -o /etc/apt/keyrings/docker.asc
 
 chmod a+r /etc/apt/keyrings/docker.asc
 
-# Add Docker repository
 . /etc/os-release
 
 echo \
     "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu ${VERSION_CODENAME} stable" \
     > /etc/apt/sources.list.d/docker.list
 
-# Update package index
 apt-get update -y
 
-# Install Docker Engine and Compose
+# Install Docker
 apt-get install -y \
     docker-ce \
     docker-ce-cli \
@@ -39,7 +52,6 @@ apt-get install -y \
     docker-buildx-plugin \
     docker-compose-plugin
 
-# Start Docker
 systemctl enable --now docker
 
 # Ensure SSM Agent is installed
@@ -49,13 +61,15 @@ fi
 
 snap start --enable amazon-ssm-agent
 
-# Create application directory
-mkdir -p /opt/advanced-ecommerce
-
-chmod 750 /opt/advanced-ecommerce
+# Deployment directories
+install -d -m 0750 /opt/advanced-ecommerce
+install -d -m 0750 /opt/advanced-ecommerce/releases
+install -d -m 0700 /opt/advanced-ecommerce/config
 
 # Verify installation
+aws --version
 docker --version
 docker compose version
+jq --version
 
 echo "Infrastructure bootstrap completed successfully."

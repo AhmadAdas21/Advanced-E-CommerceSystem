@@ -150,3 +150,12 @@ output "github_actions_role_arn" {
 output "github_oidc_provider_arn" {
   value = module.cicd.oidc_provider_arn
 }
+output "jwt_secret_arn" {
+  description = "JWT signing secret ARN"
+  value       = aws_secretsmanager_secret.jwt.arn
+}
+
+output "jwt_secret_name" {
+  description = "JWT signing secret name"
+  value       = aws_secretsmanager_secret.jwt.name
+}
