@@ -18,3 +18,35 @@
 # Crash logs
 crash.log
 crash.*.log
+# Deployment secrets
+.env
+.env.*
+!.env.example
+
+runtime.env
+secrets.json
+
+# Terraform
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+# Deployment secrets
+.env
+.env.*
+!.env.example
+
+runtime.env
+secrets.json
+
+# Terraform
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
