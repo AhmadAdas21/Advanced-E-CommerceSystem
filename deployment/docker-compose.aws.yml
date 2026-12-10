@@ -1,0 +1,33 @@
+services:
+  api:
+    image: ${ECR_REPOSITORY_URL:?Required}:${IMAGE_TAG:?Required}
+
+    container_name: advanced-ecommerce-api
+
+    restart: unless-stopped
+
+    ports:
+      - "8080:8080"
+
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_HTTP_PORTS: "8080"
+
+      ConnectionStrings__DefaultConnection: ${DATABASE_CONNECTION_STRING:?Required}
+      ConnectionStrings__Redis: ${REDIS_CONNECTION_STRING:?Required}
+
+      JwtSettings__SecretKey: ${JWT_SECRET_KEY:?Required}
+
+      JwtSettings__Issuer: AdvancedECommerceAPI
+      JwtSettings__Audience: AdvancedECommerceClient
+
+    logging:
+      driver: awslogs
+
+      options:
+        awslogs-region: ${AWS_REGION:?Required}
+        awslogs-group: ${CLOUDWATCH_LOG_GROUP:?Required}
+        awslogs-stream: api-${IMAGE_TAG}
+        awslogs-create-group: "false"
+
+    stop_grace_period: 30s
