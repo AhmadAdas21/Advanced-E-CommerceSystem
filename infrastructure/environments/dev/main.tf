@@ -54,7 +54,7 @@ module "database" {
   private_subnet_ids    = module.networking.private_subnet_ids
   app_security_group_id = module.security.security_group_id
 
-  instance_class    = "db.t3.small"
+  instance_class    = "db.t3.micro"
   allocated_storage = 20
 }
 
