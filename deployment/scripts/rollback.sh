@@ -3,15 +3,22 @@
 set -euo pipefail
 set +x
 
+umask 077
+
 APP_DIR="/opt/advanced-ecommerce"
 
 CONFIG_FILE="${APP_DIR}/config/runtime.env"
 
-exec 9>"${APP_DIR}/deployment.lock"
+# Prevent simultaneous deployments
+if [[ "${DEPLOY_LOCK_HELD:-0}" != "1" ]]; then
 
-if ! flock -n 9; then
-    echo "Another deployment is running." >&2
-    exit 1
+    exec 9>"${APP_DIR}/deployment.lock"
+
+    if ! flock -n 9; then
+        echo "Another deployment is running." >&2
+        exit 1
+    fi
+
 fi
 
 # Allow explicit rollback or use previous release
@@ -55,12 +62,14 @@ docker compose \
 
 for attempt in $(seq 1 30); do
 
-    if curl \
-        --fail \
+    HTTP_STATUS="$(curl \
         --silent \
+        --output /dev/null \
+        --write-out "%{http_code}" \
         --max-time 5 \
-        http://127.0.0.1:8080/health \
-        >/dev/null; then
+        http://127.0.0.1:8080/health)" || HTTP_STATUS="000"
+
+    if [[ "$HTTP_STATUS" == "200" ]]; then
 
         printf '%s\n' "$IMAGE_TAG" \
             > "${APP_DIR}/current-release.tmp"
@@ -72,6 +81,8 @@ for attempt in $(seq 1 30); do
 
         exit 0
     fi
+
+    echo "Rollback health check ${attempt}/30: HTTP ${HTTP_STATUS}"
 
     sleep 5
 

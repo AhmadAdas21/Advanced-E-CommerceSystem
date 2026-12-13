@@ -16,6 +16,8 @@ using High_Traffic_E_Commerce_Inventory_Order_System.models.JwtAuth;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
+using High_Traffic_E_Commerce_Inventory_Order_System.HealthChecks;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -161,7 +163,15 @@ builder.Services.AddAuthorization(options =>
         policy.RequireRole(UserRoles.User));
 });
 builder.Services.AddScoped<IRefreshTokenService, RefreshTokenService>();
-builder.Services.AddHealthChecks();
+builder.Services.AddHealthChecks()
+    .AddCheck<DatabaseHealthCheck>(
+        "database",
+        tags: new[] { "ready" },
+        timeout: TimeSpan.FromSeconds(3))
+    .AddCheck<RedisHealthCheck>(
+        "redis",
+        tags: new[] { "ready" },
+        timeout: TimeSpan.FromSeconds(3));
 var app = builder.Build();
 if (args.Contains("--migrate"))
 {
@@ -183,7 +193,11 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
-app.UseHttpsRedirection();
+if (app.Configuration.GetValue(
+    "HttpsRedirection:Enabled", true))
+{
+    app.UseHttpsRedirection();
+}
 
 app.UseAuthentication();
 
@@ -192,7 +206,22 @@ app.UseAuthorization();
 app.MapControllers();
 
 
-app.MapHealthChecks("/health").AllowAnonymous();
+app.MapHealthChecks(
+    "/health/live",
+    new HealthCheckOptions
+    {
+        Predicate = _ => false
+    })
+    .AllowAnonymous();
+
+app.MapHealthChecks(
+    "/health",
+    new HealthCheckOptions
+    {
+        Predicate = check =>
+            check.Tags.Contains("ready")
+    })
+    .AllowAnonymous();
 app.Run();
 
 

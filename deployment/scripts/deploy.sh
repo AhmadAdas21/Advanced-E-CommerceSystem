@@ -21,11 +21,15 @@ CONFIG_FILE="${APP_DIR}/config/runtime.env"
 export IMAGE_TAG
 
 # Prevent simultaneous deployments
-exec 9>"${APP_DIR}/deployment.lock"
+if [[ "${DEPLOY_LOCK_HELD:-0}" != "1" ]]; then
 
-if ! flock -n 9; then
-    echo "Another deployment is running." >&2
-    exit 1
+    exec 9>"${APP_DIR}/deployment.lock"
+
+    if ! flock -n 9; then
+        echo "Another deployment is running." >&2
+        exit 1
+    fi
+
 fi
 
 cd "$RELEASE_DIR"
@@ -77,12 +81,14 @@ echo "Waiting for application health check..."
 
 for attempt in $(seq 1 30); do
 
-    if curl \
-        --fail \
+    HTTP_STATUS="$(curl \
         --silent \
+        --output /dev/null \
+        --write-out "%{http_code}" \
         --max-time 5 \
-        http://127.0.0.1:8080/health \
-        >/dev/null; then
+        http://127.0.0.1:8080/health)" || HTTP_STATUS="000"
+
+    if [[ "$HTTP_STATUS" == "200" ]]; then
 
         if [[ -f "${APP_DIR}/current-release" ]]; then
             cp "${APP_DIR}/current-release" \
@@ -99,6 +105,8 @@ for attempt in $(seq 1 30); do
 
         exit 0
     fi
+
+    echo "Health check attempt ${attempt}/30: HTTP ${HTTP_STATUS}"
 
     sleep 5
 

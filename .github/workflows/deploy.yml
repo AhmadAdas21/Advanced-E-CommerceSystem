@@ -86,6 +86,12 @@ jobs:
           cloud-init status --wait
 
           APP_DIR=/opt/advanced-ecommerce
+                 exec 9>"\$APP_DIR/deployment.lock"
+
+                 flock -n 9 || exit 1
+
+                export DEPLOY_LOCK_HELD=1
+
 
           RELEASE_DIR="\$APP_DIR/releases/${IMAGE_TAG}"
 
