@@ -1,9 +1,65 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
-VisualStudioVersion = 17.13.35931.197 d17.13
+VisualStudioVersion = 17.13.35931.197
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "High-Traffic-E-Commerce-Inventory-Order-System", "High-Traffic-E-Commerce-Inventory-Order-System\High-Traffic-E-Commerce-Inventory-Order-System.csproj", "{9310D4A5-6B24-4CC3-8C9B-762053CCCA29}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AdvancedE-CommerceTests", "AdvancedE-CommerceTests\AdvancedE-CommerceTests.csproj", "{3F17C6A8-8194-4B0B-953F-F8369AE4BA1F}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "infrastructure", "infrastructure", "{02EA681E-C7D8-13C7-8484-4AC65E1B71E8}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "environments", "environments", "{7094F658-EFC7-4614-9ABD-624D46B1EFEE}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "modules", "modules", "{C0169F21-DBE0-4C45-8D08-A7F7C2F13DB6}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "dev", "dev", "{59A49ED6-D6B9-42AD-AA94-E6A2812B685E}"
+	ProjectSection(SolutionItems) = preProject
+		infrastructure\environments\dev\main.tf = infrastructure\environments\dev\main.tf
+		infrastructure\environments\dev\outputs.tf = infrastructure\environments\dev\outputs.tf
+		infrastructure\environments\dev\providers.tf = infrastructure\environments\dev\providers.tf
+		infrastructure\environments\dev\terraform.tfvars.example = infrastructure\environments\dev\terraform.tfvars.example
+		infrastructure\environments\dev\variables.tf = infrastructure\environments\dev\variables.tf
+		infrastructure\environments\dev\versions.tf = infrastructure\environments\dev\versions.tf
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "networking", "networking", "{AC3EF5CC-94C9-4CBE-B6A8-F4C29822BBF6}"
+	ProjectSection(SolutionItems) = preProject
+		infrastructure\modules\networking\main.tf = infrastructure\modules\networking\main.tf
+		infrastructure\modules\networking\outputs.tf = infrastructure\modules\networking\outputs.tf
+		infrastructure\modules\networking\variables.tf = infrastructure\modules\networking\variables.tf
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "security", "security", "{848CBE40-0E0A-4F45-B72F-682FB389688D}"
+	ProjectSection(SolutionItems) = preProject
+		infrastructure\modules\security\main.tf = infrastructure\modules\security\main.tf
+		infrastructure\modules\security\outputs.tf = infrastructure\modules\security\outputs.tf
+		infrastructure\modules\security\variables.tf = infrastructure\modules\security\variables.tf
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "compute", "compute", "{6CA455FB-2088-4A50-9D16-BE67B202E33B}"
+	ProjectSection(SolutionItems) = preProject
+		infrastructure\modules\compute\main.tf = infrastructure\modules\compute\main.tf
+		infrastructure\modules\compute\outputs.tf = infrastructure\modules\compute\outputs.tf
+		infrastructure\modules\compute\user-data.sh = infrastructure\modules\compute\user-data.sh
+		infrastructure\modules\compute\variables.tf = infrastructure\modules\compute\variables.tf
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "bootstrap", "bootstrap", "{6D03B01D-79A3-483A-8953-36E957B2382A}"
+	ProjectSection(SolutionItems) = preProject
+		main.tf = main.tf
+		outputs.tf = outputs.tf
+		infrastructure\bootstrap\providers.tf = infrastructure\bootstrap\providers.tf
+		infrastructure\bootstrap\variables.tf = infrastructure\bootstrap\variables.tf
+		infrastructure\bootstrap\versions.tf = infrastructure\bootstrap\versions.tf
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "ECR", "ECR", "{CA83DBC7-0FAF-40ED-8C66-A183986F32C4}"
+	ProjectSection(SolutionItems) = preProject
+		infrastructure\modules\ecr\main.tf = infrastructure\modules\ecr\main.tf
+		infrastructure\modules\ecr\outputs.tf = infrastructure\modules\ecr\outputs.tf
+		infrastructure\modules\ecr\variables.tf = infrastructure\modules\ecr\variables.tf
+	EndProjectSection
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -15,9 +71,23 @@ Global
 		{9310D4A5-6B24-4CC3-8C9B-762053CCCA29}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{9310D4A5-6B24-4CC3-8C9B-762053CCCA29}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{9310D4A5-6B24-4CC3-8C9B-762053CCCA29}.Release|Any CPU.Build.0 = Release|Any CPU
+		{3F17C6A8-8194-4B0B-953F-F8369AE4BA1F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3F17C6A8-8194-4B0B-953F-F8369AE4BA1F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3F17C6A8-8194-4B0B-953F-F8369AE4BA1F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3F17C6A8-8194-4B0B-953F-F8369AE4BA1F}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{7094F658-EFC7-4614-9ABD-624D46B1EFEE} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
+		{C0169F21-DBE0-4C45-8D08-A7F7C2F13DB6} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
+		{59A49ED6-D6B9-42AD-AA94-E6A2812B685E} = {7094F658-EFC7-4614-9ABD-624D46B1EFEE}
+		{AC3EF5CC-94C9-4CBE-B6A8-F4C29822BBF6} = {C0169F21-DBE0-4C45-8D08-A7F7C2F13DB6}
+		{848CBE40-0E0A-4F45-B72F-682FB389688D} = {C0169F21-DBE0-4C45-8D08-A7F7C2F13DB6}
+		{6CA455FB-2088-4A50-9D16-BE67B202E33B} = {C0169F21-DBE0-4C45-8D08-A7F7C2F13DB6}
+		{6D03B01D-79A3-483A-8953-36E957B2382A} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
+		{CA83DBC7-0FAF-40ED-8C66-A183986F32C4} = {7094F658-EFC7-4614-9ABD-624D46B1EFEE}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {0DD7F16A-3763-4717-8376-B7FAB6B5953A}
