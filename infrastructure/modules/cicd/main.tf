@@ -96,3 +96,39 @@ resource "aws_iam_role_policy" "ecr_push" {
     ]
   })
 }
+data "aws_caller_identity" "current" {}
+
+resource "aws_iam_role_policy" "ssm_deployment" {
+  name = "${var.project_name}-${var.environment}-ssm-deployment"
+  role = aws_iam_role.github_actions.name
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+
+    Statement = [
+      {
+        Sid    = "ExecuteDeployment"
+        Effect = "Allow"
+
+        Action = [
+          "ssm:SendCommand"
+        ]
+
+        Resource = [
+          "arn:aws:ec2:${var.aws_region}:${data.aws_caller_identity.current.account_id}:instance/${var.instance_id}",
+          "arn:aws:ssm:${var.aws_region}::document/AWS-RunShellScript"
+        ]
+      },
+      {
+        Sid    = "ReadDeploymentStatus"
+        Effect = "Allow"
+
+        Action = [
+          "ssm:GetCommandInvocation"
+        ]
+
+        Resource = "*"
+      }
+    ]
+  })
+}

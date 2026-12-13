@@ -1,0 +1,149 @@
+name: AWS Application Deployment
+
+on:
+  push:
+    branches:
+      - feature/Deployment
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aws-dev-deployment
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+
+    if: vars.DEPLOY_ENABLED == 'true' && github.ref == 'refs/heads/feature/Deployment'
+
+    runs-on: ubuntu-latest
+
+    timeout-minutes: 30
+
+    permissions:
+      contents: read
+      id-token: write
+
+    env:
+      AWS_REGION: eu-west-1
+      ECR_REPOSITORY: advanced-ecommerce-dev-api
+      IMAGE_TAG: ${{ github.sha }}
+      EC2_INSTANCE_ID: ${{ vars.EC2_INSTANCE_ID }}
+
+    steps:
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Login to Amazon ECR
+        id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build and push Docker image
+        env:
+          ECR_REGISTRY: ${{ steps.ecr.outputs.registry }}
+        run: |
+          set -euo pipefail
+
+          IMAGE="${ECR_REGISTRY}/${ECR_REPOSITORY}:${IMAGE_TAG}"
+
+          if aws ecr describe-images \
+            --repository-name "$ECR_REPOSITORY" \
+            --image-ids imageTag="$IMAGE_TAG" \
+            >/dev/null 2>&1; then
+
+            echo "Image already exists."
+
+          else
+
+            docker build \
+              -t "$IMAGE" \
+              ./High-Traffic-E-Commerce-Inventory-Order-System
+
+            docker push "$IMAGE"
+
+          fi
+
+      - name: Deploy application through SSM
+        run: |
+          set -euo pipefail
+
+          PAYLOAD="$(tar -czf - -C deployment \
+            docker-compose.aws.yml scripts | base64 -w0)"
+
+          REMOTE_COMMAND=$(cat <<EOF
+          set -eu
+
+          cloud-init status --wait
+
+          APP_DIR=/opt/advanced-ecommerce
+
+          RELEASE_DIR="\$APP_DIR/releases/${IMAGE_TAG}"
+
+          install -d -m 0750 "\$RELEASE_DIR"
+
+          printf '%s' '${PAYLOAD}' | base64 -d | tar -xzf - -C "\$RELEASE_DIR"
+
+          OLD_RELEASE=\$(cat "\$APP_DIR/current-release" 2>/dev/null || true)
+
+          if ! bash "\$RELEASE_DIR/scripts/deploy.sh" '${IMAGE_TAG}'; then
+
+              if [ -n "\$OLD_RELEASE" ]; then
+                  bash "\$RELEASE_DIR/scripts/rollback.sh" "\$OLD_RELEASE"
+              fi
+
+              exit 1
+          fi
+          EOF
+          )
+
+          PARAMETERS=$(jq -n \
+            --arg command "$REMOTE_COMMAND" \
+            '{commands: [$command], executionTimeout: ["900"]}')
+
+          COMMAND_ID=$(aws ssm send-command \
+            --instance-ids "$EC2_INSTANCE_ID" \
+            --document-name AWS-RunShellScript \
+            --parameters "$PARAMETERS" \
+            --query "Command.CommandId" \
+            --output text)
+
+          echo "SSM command submitted: $COMMAND_ID"
+
+          for attempt in $(seq 1 120); do
+
+              STATUS=$(aws ssm get-command-invocation \
+                --command-id "$COMMAND_ID" \
+                --instance-id "$EC2_INSTANCE_ID" \
+                --query Status \
+                --output text 2>/dev/null || true)
+
+              case "$STATUS" in
+
+                  Success)
+                      echo "Deployment successful."
+                      exit 0
+                      ;;
+
+                  Failed|Cancelled|TimedOut)
+                      echo "Deployment failed: $STATUS"
+                      exit 1
+                      ;;
+
+              esac
+
+              sleep 10
+
+          done
+
+          echo "Deployment status polling timed out."
+          exit 1

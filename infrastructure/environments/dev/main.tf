@@ -160,7 +160,9 @@ module "monitoring" {
 }
 
 module "cicd" {
-  source = "../../modules/cicd"
+  source      = "../../modules/cicd"
+  aws_region  = var.aws_region
+  instance_id = module.compute.instance_id
 
   project_name = var.project_name
   environment  = var.environment
