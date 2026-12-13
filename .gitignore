@@ -362,3 +362,19 @@ MigrationBackup/
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
 /ConcurrencyLoadTest/
+# Deployment secrets
+.env
+.env.*
+!.env.example
+
+runtime.env
+secrets.json
+
+# Terraform
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+*.tfvars.json
+!*.tfvars.example

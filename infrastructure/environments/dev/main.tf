@@ -54,7 +54,7 @@ module "database" {
   private_subnet_ids    = module.networking.private_subnet_ids
   app_security_group_id = module.security.security_group_id
 
-  instance_class    = "db.t3.small"
+  instance_class    = "db.t3.micro"
   allocated_storage = 20
 }
 
@@ -109,14 +109,17 @@ resource "aws_iam_role_policy" "app_configuration" {
         Resource = module.configuration.parameter_arns
       },
       {
-        Sid    = "ReadDatabaseSecret"
+        Sid    = "ReadApplicationSecrets"
         Effect = "Allow"
 
         Action = [
           "secretsmanager:GetSecretValue"
         ]
 
-        Resource = module.database.master_secret_arn
+        Resource = [
+          module.database.master_secret_arn,
+          aws_secretsmanager_secret.jwt.arn
+        ]
       }
     ]
   })
@@ -157,7 +160,9 @@ module "monitoring" {
 }
 
 module "cicd" {
-  source = "../../modules/cicd"
+  source      = "../../modules/cicd"
+  aws_region  = var.aws_region
+  instance_id = module.compute.instance_id
 
   project_name = var.project_name
   environment  = var.environment
@@ -193,4 +198,15 @@ resource "aws_iam_role_policy" "application_logs" {
       }
     ]
   })
+}
+resource "aws_secretsmanager_secret" "jwt" {
+  name = "${var.project_name}/${var.environment}/jwt"
+
+  description = "JWT signing key for the application"
+
+  recovery_window_in_days = 0
+
+  tags = {
+    Name = "${var.project_name}-${var.environment}-jwt"
+  }
 }

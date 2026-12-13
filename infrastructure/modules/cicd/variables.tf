@@ -25,3 +25,11 @@ variable "existing_oidc_provider_arn" {
   type        = string
   default     = null
 }
+variable "aws_region" {
+  type = string
+}
+
+variable "instance_id" {
+  description = "EC2 instance authorized for deployment"
+  type        = string
+}

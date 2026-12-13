@@ -50,7 +50,7 @@ resource "aws_iam_role" "github_actions" {
           StringEquals = {
             "token.actions.githubusercontent.com:aud" = "sts.amazonaws.com"
 
-            "token.actions.githubusercontent.com:sub" = "repo:${var.github_repository}:ref:refs/heads/${var.github_branch}"
+            "token.actions.githubusercontent.com:sub" = "repo:AhmadAdas21@198987989/Advanced-E-CommerceSystem@1412495085:ref:refs/heads/${var.github_branch}"
           }
         }
       }
@@ -92,6 +92,42 @@ resource "aws_iam_role_policy" "ecr_push" {
         ]
 
         Resource = var.ecr_repository_arn
+      }
+    ]
+  })
+}
+data "aws_caller_identity" "current" {}
+
+resource "aws_iam_role_policy" "ssm_deployment" {
+  name = "${var.project_name}-${var.environment}-ssm-deployment"
+  role = aws_iam_role.github_actions.name
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+
+    Statement = [
+      {
+        Sid    = "ExecuteDeployment"
+        Effect = "Allow"
+
+        Action = [
+          "ssm:SendCommand"
+        ]
+
+        Resource = [
+          "arn:aws:ec2:${var.aws_region}:${data.aws_caller_identity.current.account_id}:instance/${var.instance_id}",
+          "arn:aws:ssm:${var.aws_region}::document/AWS-RunShellScript"
+        ]
+      },
+      {
+        Sid    = "ReadDeploymentStatus"
+        Effect = "Allow"
+
+        Action = [
+          "ssm:GetCommandInvocation"
+        ]
+
+        Resource = "*"
       }
     ]
   })

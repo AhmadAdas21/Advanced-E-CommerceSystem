@@ -76,9 +76,8 @@ variable "github_repository" {
 
 variable "github_branch" {
   type    = string
-  default = "feature/Cloud-Infrastructure"
+  default = "feature/Deployment"
 }
-
 variable "existing_github_oidc_provider_arn" {
   type    = string
   default = null
