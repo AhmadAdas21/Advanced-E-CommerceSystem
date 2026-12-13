@@ -50,7 +50,7 @@ resource "aws_iam_role" "github_actions" {
           StringEquals = {
             "token.actions.githubusercontent.com:aud" = "sts.amazonaws.com"
 
-            "token.actions.githubusercontent.com:sub" = "repo:${var.github_repository}:ref:refs/heads/${var.github_branch}"
+            "token.actions.githubusercontent.com:sub" = "repo:AhmadAdas21@198987989/Advanced-E-CommerceSystem@1412495085:ref:refs/heads/${var.github_branch}"
           }
         }
       }
